@@ -20,7 +20,7 @@
   <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/style.css?v=11">
   <style>
     .sign-stage { position: relative; display: inline-block; max-width: 100%; touch-action: none; }
     .sign-stage canvas { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); box-shadow: var(--shadow); }
@@ -80,6 +80,12 @@
         </label>
         <div id="split-options" class="hide mt">
           <p id="split-info" class="muted"></p>
+          <div class="page-picker-bar">
+            <span id="split-pick-info" class="muted">Click pages to select them. Shift+click selects a range.</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="split-all">Select all</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="split-none">Clear</button>
+          </div>
+          <div class="page-picker" id="split-pages" role="group" aria-label="Pages of the PDF"></div>
           <div class="field">
             <label class="check"><input type="radio" name="split-mode" value="each" checked> Every page as a separate PDF</label>
             <label class="check"><input type="radio" name="split-mode" value="ranges"> By ranges (each range becomes one PDF)</label>
@@ -242,6 +248,6 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script type="module" src="assets/js/pdf.js?v=10"></script>
+  <script type="module" src="assets/js/pdf.js?v=11"></script>
 </body>
 </html>

@@ -162,16 +162,137 @@ $('#merge-run').addEventListener('click', async () => {
 });
 
 // ================= SPLIT =================
-const split = {};
+const split = { selected: new Set(), anchor: null };
+
+// [0,1,2,4] -> "1-3, 5"
+function formatRanges(indices) {
+  const nums = [...indices].sort((a, b) => a - b).map(i => i + 1);
+  const out = [];
+  for (let i = 0; i < nums.length; i++) {
+    let j = i;
+    while (j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+    out.push(j > i ? `${nums[i]}-${nums[j]}` : `${nums[i]}`);
+    i = j;
+  }
+  return out.join(', ');
+}
+
+function paintSelection() {
+  document.querySelectorAll('#split-pages .page-thumb').forEach(b => {
+    b.setAttribute('aria-pressed', split.selected.has(+b.dataset.i) ? 'true' : 'false');
+  });
+  const n = split.selected.size;
+  $('#split-pick-info').textContent = n
+    ? `${plural(n, 'page')} selected. Shift+click selects a range.`
+    : 'Click pages to select them. Shift+click selects a range.';
+}
+
+// Write the selection into the "Pages" field and switch away from "every page" mode
+function selectionChanged() {
+  $('#split-ranges').value = formatRanges(split.selected);
+  const each = document.querySelector('input[name=split-mode][value=each]');
+  if (each.checked && split.selected.size) {
+    document.querySelector('input[name=split-mode][value=extract]').checked = true;
+    updateSplitMode();
+  }
+  paintSelection();
+}
+
+// Typing in the field highlights the pages it names
+$('#split-ranges').addEventListener('input', () => {
+  if (!split.doc) return;
+  split.selected = new Set();
+  try { parseRanges($('#split-ranges').value, split.doc.getPageCount()).flat().forEach(i => split.selected.add(i)); }
+  catch { /* incomplete input while typing */ }
+  paintSelection();
+});
+
+$('#split-all').addEventListener('click', () => {
+  if (!split.doc) return;
+  split.selected = new Set(split.doc.getPageIndices());
+  selectionChanged();
+});
+$('#split-none').addEventListener('click', () => {
+  split.selected.clear();
+  split.anchor = null;
+  selectionChanged();
+});
+
+function onThumbClick(e) {
+  const btn = e.target.closest('.page-thumb');
+  if (!btn) return;
+  const i = +btn.dataset.i;
+  if (e.shiftKey && split.anchor != null) {
+    const [a, b] = split.anchor < i ? [split.anchor, i] : [i, split.anchor];
+    for (let k = a; k <= b; k++) split.selected.add(k);
+  } else if (split.selected.has(i)) split.selected.delete(i);
+  else split.selected.add(i);
+  split.anchor = i;
+  selectionChanged();
+}
+$('#split-pages').addEventListener('click', onThumbClick);
+
+// Build the page grid; thumbnails render lazily, one at a time, as they scroll into view
+let thumbObserver;
+async function buildThumbs(bytes, count) {
+  const grid = $('#split-pages');
+  thumbObserver?.disconnect();
+  closePdf(split.pdfjs);
+  split.pdfjs = null;
+  grid.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'page-thumb';
+    b.dataset.i = i;
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `Page ${i + 1}`);
+    b.innerHTML = `<span class="page-img"></span><span>Page ${i + 1}</span><span class="page-tick" aria-hidden="true">✓</span>`;
+    frag.appendChild(b);
+  }
+  grid.appendChild(frag);
+
+  const token = (split.token = {});
+  let pdf;
+  try { pdf = await loadPdfjsDoc(bytes); } catch (e) { console.warn('Preview failed', e); return; }
+  if (split.token !== token) { closePdf(pdf); return; }
+  split.pdfjs = pdf;
+
+  let queue = Promise.resolve();
+  thumbObserver = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      thumbObserver.unobserve(en.target);
+      const btn = en.target;
+      queue = queue.then(async () => {
+        if (split.token !== token) return;
+        const page = await pdf.getPage(+btn.dataset.i + 1);
+        const scale = 220 / page.getViewport({ scale: 1 }).width;
+        const { canvas } = await renderPage(pdf, +btn.dataset.i + 1, scale);
+        if (split.token === token) btn.querySelector('.page-img').appendChild(canvas);
+      }).catch(e => console.warn(e));
+    }
+  }, { root: grid, rootMargin: '300px' });
+  grid.querySelectorAll('.page-thumb').forEach(b => thumbObserver.observe(b));
+}
+
 makeDropzone($('#split-drop'), async ([file]) => {
   const status = $('#split-status');
   try {
+    const bytes = await readBytes(file);
     split.file = file;
-    split.doc = await loadPdfLibDoc(await readBytes(file));
-    $('#split-info').textContent = `${file.name} · ${plural(split.doc.getPageCount(), 'page')} · ${formatBytes(file.size)}`;
+    split.doc = await loadPdfLibDoc(bytes);
+    split.selected = new Set();
+    split.anchor = null;
+    $('#split-ranges').value = '';
+    const count = split.doc.getPageCount();
+    $('#split-info').textContent = `${file.name} · ${plural(count, 'page')} · ${formatBytes(file.size)}`;
     $('#split-options').classList.remove('hide');
     setStatus(status, '');
     updateSplitMode();
+    paintSelection();
+    buildThumbs(bytes, count);
   } catch (e) { setStatus(status, e.message, 'err'); }
 });
 
