@@ -219,6 +219,8 @@ $('#split-none').addEventListener('click', () => {
 });
 
 function onThumbClick(e) {
+  const zoom = e.target.closest('.page-zoom');
+  if (zoom) { openPageView(+zoom.dataset.i); return; }
   const btn = e.target.closest('.page-thumb');
   if (!btn) return;
   const i = +btn.dataset.i;
@@ -242,14 +244,12 @@ async function buildThumbs(bytes, count) {
   grid.innerHTML = '';
   const frag = document.createDocumentFragment();
   for (let i = 0; i < count; i++) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'page-thumb';
-    b.dataset.i = i;
-    b.setAttribute('aria-pressed', 'false');
-    b.setAttribute('aria-label', `Page ${i + 1}`);
-    b.innerHTML = `<span class="page-img"></span><span>Page ${i + 1}</span><span class="page-tick" aria-hidden="true">✓</span>`;
-    frag.appendChild(b);
+    const cell = document.createElement('div');
+    cell.className = 'page-cell';
+    cell.innerHTML = `<button type="button" class="page-thumb" data-i="${i}" aria-pressed="false" aria-label="Select page ${i + 1}">`
+      + `<span class="page-img"></span><span>Page ${i + 1}</span><span class="page-tick" aria-hidden="true">✓</span></button>`
+      + `<button type="button" class="page-zoom" data-i="${i}" aria-label="Enlarge page ${i + 1}" title="Enlarge">${ZOOM_ICON}</button>`;
+    frag.appendChild(cell);
   }
   grid.appendChild(frag);
 
@@ -268,7 +268,7 @@ async function buildThumbs(bytes, count) {
       queue = queue.then(async () => {
         if (split.token !== token) return;
         const page = await pdf.getPage(+btn.dataset.i + 1);
-        const scale = 220 / page.getViewport({ scale: 1 }).width;
+        const scale = (btn.clientWidth || 220) * Math.min(window.devicePixelRatio || 1, 2) / page.getViewport({ scale: 1 }).width;
         const { canvas } = await renderPage(pdf, +btn.dataset.i + 1, scale);
         if (split.token === token) btn.querySelector('.page-img').appendChild(canvas);
       }).catch(e => console.warn(e));
@@ -276,6 +276,68 @@ async function buildThumbs(bytes, count) {
   }, { root: grid, rootMargin: '300px' });
   grid.querySelectorAll('.page-thumb').forEach(b => thumbObserver.observe(b));
 }
+
+const ZOOM_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>';
+
+// Large, readable view of one page
+const view = { i: 0, token: 0, opener: null };
+// The panel card is its own stacking context; move the overlay to <body> so it covers the sticky header
+document.body.appendChild($('#page-view'));
+async function showPageView() {
+  const i = view.i;
+  const count = split.doc.getPageCount();
+  $('#page-view-title').textContent = `Page ${i + 1} of ${count}`;
+  $('#page-view-prev').disabled = i === 0;
+  $('#page-view-next').disabled = i === count - 1;
+  const picked = split.selected.has(i);
+  $('#page-view-pick').textContent = picked ? 'Selected ✓' : 'Select page';
+  $('#page-view-pick').classList.toggle('btn-secondary', picked);
+  if (!split.pdfjs) return;
+  const token = ++view.token;
+  const stage = $('#page-view-stage');
+  const page = await split.pdfjs.getPage(i + 1);
+  const cssW = Math.min(stage.clientWidth - 20 || 900, 960);
+  const scale = cssW * Math.min(window.devicePixelRatio || 1, 2) / page.getViewport({ scale: 1 }).width;
+  const { canvas } = await renderPage(split.pdfjs, i + 1, scale);
+  if (token !== view.token) return;
+  canvas.style.width = cssW + 'px';
+  stage.replaceChildren(canvas);
+}
+function openPageView(i) {
+  view.i = i;
+  view.opener = document.activeElement;
+  $('#page-view-stage').replaceChildren();
+  $('#page-view').hidden = false;
+  $('#page-view-close').focus();
+  showPageView().catch(e => console.warn(e));
+}
+function closePageView() {
+  $('#page-view').hidden = true;
+  view.token++;
+  view.opener?.focus?.();
+}
+function stepPageView(d) {
+  const n = view.i + d;
+  if (n < 0 || n >= split.doc.getPageCount()) return;
+  view.i = n;
+  showPageView().catch(e => console.warn(e));
+}
+$('#page-view-prev').addEventListener('click', () => stepPageView(-1));
+$('#page-view-next').addEventListener('click', () => stepPageView(1));
+$('#page-view-close').addEventListener('click', closePageView);
+$('#page-view').addEventListener('click', e => { if (e.target.id === 'page-view') closePageView(); });
+$('#page-view-pick').addEventListener('click', () => {
+  if (split.selected.has(view.i)) split.selected.delete(view.i); else split.selected.add(view.i);
+  split.anchor = view.i;
+  selectionChanged();
+  showPageView().catch(e => console.warn(e));
+});
+document.addEventListener('keydown', e => {
+  if ($('#page-view').hidden) return;
+  if (e.key === 'Escape') closePageView();
+  else if (e.key === 'ArrowLeft') stepPageView(-1);
+  else if (e.key === 'ArrowRight') stepPageView(1);
+});
 
 makeDropzone($('#split-drop'), async ([file]) => {
   const status = $('#split-status');
