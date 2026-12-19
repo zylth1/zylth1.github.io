@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free resume builder – templates and free PDF download | Ivy Tools</title>
+  <meta name="description" content="Build a professional resume (CV) for free. Clean templates, a free PDF download with no sign-up and no watermark. Your resume is stored only in your browser.">
+  <link rel="canonical" href="https://zylth1.github.io/resume.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Free resume builder – templates and free PDF download | Ivy Tools">
+  <meta property="og:description" content="Build a professional resume (CV) for free. Clean templates, a free PDF download with no sign-up and no watermark. Your resume is stored only in your browser.">
+  <meta property="og:url" content="https://zylth1.github.io/resume.html">
+  <meta property="og:image" content="https://zylth1.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here. PDF, images, background remover, resume, invoice and QR tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/doc.css?v=10">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="17"></div>
+      <h1>Resume builder</h1>
+      <p class="lead">Fill in your details and watch your resume take shape. The PDF download is free with no watermark, and your draft saves itself in your browser.</p>
+    </section>
+
+    <div class="ad-slot" data-slot="top"></div>
+
+    <section id="cv-gallery" class="cv-gallery">
+      <div class="gallery-head">
+        <h2><span class="step-no">1</span> Choose a template</h2>
+        <p class="hint">Pick a look to start with. You can switch template and color at any time without losing what you wrote.</p>
+      </div>
+      <div class="tpl-gallery" id="tpl-picker"></div>
+    </section>
+
+    <div class="split" id="cv-app" hidden>
+      <div class="card" id="cv-form">
+        <div class="section-title"><h3>Design</h3></div>
+        <div class="tpl-current">
+          <span>Template: <b id="tpl-current-name">Modern</b></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="tpl-change">Change template</button>
+        </div>
+        <div class="field"><label for="cv-color">Accent color</label>
+          <div class="row-tight swatches"><span id="cv-swatches" class="row-tight"></span><input type="color" id="cv-color" data-bind="color" title="Custom color"></div>
+        </div>
+
+        <div class="section-title"><h3>Personal details</h3></div>
+        <div class="row">
+          <div class="field"><label>Full name</label><input type="text" data-bind="personal.name"></div>
+          <div class="field"><label>Job title</label><input type="text" data-bind="personal.title" placeholder="e.g. Accountant"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Email</label><input type="email" data-bind="personal.email"></div>
+          <div class="field"><label>Phone</label><input type="tel" data-bind="personal.phone"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>City</label><input type="text" data-bind="personal.city"></div>
+          <div class="field"><label>Website or LinkedIn</label><input type="text" data-bind="personal.web"></div>
+        </div>
+        <div class="field">
+          <label>Photo <small>(optional)</small></label>
+          <div class="row-tight">
+            <input type="file" id="cv-photo" accept="image/*" style="flex:1">
+            <button class="btn btn-secondary btn-sm" id="cv-photo-del">Remove photo</button>
+          </div>
+        </div>
+
+        <div class="section-title"><h3>Summary</h3></div>
+        <div class="field"><textarea data-bind="summary" rows="4" placeholder="2–4 sentences about what you're good at and the job you're looking for."></textarea></div>
+
+        <div class="section-title"><h3>Work experience</h3><button class="btn btn-secondary btn-sm" data-add="experience">+ Add</button></div>
+        <div data-list="experience"></div>
+
+        <div class="section-title"><h3>Education</h3><button class="btn btn-secondary btn-sm" data-add="education">+ Add</button></div>
+        <div data-list="education"></div>
+
+        <div class="section-title"><h3>Languages</h3><button class="btn btn-secondary btn-sm" data-add="languages">+ Add</button></div>
+        <div data-list="languages"></div>
+
+        <div class="section-title"><h3>Skills</h3></div>
+        <div class="field"><textarea data-bind="skills" rows="3" placeholder="One skill per line, or separate them with commas"></textarea></div>
+
+        <div class="section-title"><h3>Courses and certificates</h3></div>
+        <div class="field"><textarea data-bind="courses" rows="3" placeholder="One per line"></textarea></div>
+
+        <div class="section-title"><h3>Interests</h3></div>
+        <div class="field"><textarea data-bind="interests" rows="2"></textarea></div>
+
+        <div class="section-title"><h3>Other</h3></div>
+        <div class="field"><label class="check"><input type="checkbox" data-bind="driving"> Full driving licence</label></div>
+      </div>
+
+      <div class="sticky">
+        <div class="actions" style="margin:0 0 12px">
+          <button class="btn btn-big" id="cv-pdf">Download PDF</button>
+          <button class="btn btn-secondary" id="cv-sample">Fill in an example</button>
+          <button class="btn btn-secondary" id="cv-export">Save backup</button>
+          <label class="btn btn-secondary">Load backup<input type="file" id="cv-import" accept="application/json" hidden></label>
+          <button class="btn btn-danger" id="cv-reset">Clear all</button>
+        </div>
+        <p class="hint" id="cv-saved"></p>
+        <div class="paper-wrap" id="paper-wrap">
+          <div class="paper-scale" id="paper-scale"><div class="paper" id="paper"></div></div>
+        </div>
+        <p class="hint mt">Tip: in the print dialog choose "Save as PDF" and turn off "Headers and footers".</p>
+      </div>
+    </div>
+
+    <div class="ad-slot" data-slot="bottom"></div>
+
+    <section class="seo">
+      <h2>How to write a good resume</h2>
+      <details><summary>How long should a resume be?</summary><p>One page is ideal, two at most if you have a long career. Recruiters usually spend less than a minute on it.</p></details>
+      <details><summary>Should I add a photo?</summary><p>It depends on the country. In the UK, US and Canada a photo is usually left out. In much of continental Europe it is common. If you add one, use a neutral portrait with a plain background. You can clean up the background with our <a href="background-remover.html">background remover</a>.</p></details>
+      <details><summary>What should I write under work experience?</summary><p>Start with your most recent job. For each role, list 2–4 concrete results, ideally with numbers, such as "cut costs by 15 %".</p></details>
+      <details><summary>Is the download really free?</summary><p>Yes. Unlike many other services, we don't charge for the PDF and we don't add a watermark.</p></details>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/cv.js?v=10"></script>
+</body>
+</html>

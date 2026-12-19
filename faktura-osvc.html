@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jak vystavit fakturu jako OSVČ zdarma, s QR platbou | Ivy Tools</title>
+  <meta name="description" content="Návod, jak vystavit fakturu jako OSVČ (neplátce i plátce DPH) zdarma online: údaje z ARESu, QR Platba, PDF bez vodoznaku a bez registrace.">
+  <link rel="canonical" href="https://zylth1.github.io/faktura-osvc.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Jak vystavit fakturu jako OSVČ zdarma, s QR platbou | Ivy Tools">
+  <meta property="og:description" content="Návod, jak vystavit fakturu jako OSVČ (neplátce i plátce DPH) zdarma online: údaje z ARESu, QR Platba, PDF bez vodoznaku a bez registrace.">
+  <meta property="og:url" content="https://zylth1.github.io/faktura-osvc.html">
+  <meta property="og:image" content="https://zylth1.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=10">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="61"></div>
+      <h1>Jak vystavit fakturu jako OSVČ zdarma</h1>
+      <p class="lead">Faktura s QR platbou za pár minut, bez registrace a bez placeného programu. Údaje o firmě se doplní z ARESu podle IČO.</p>
+    </section>
+    <div class="ad-slot" data-slot="top"></div>
+    <article class="card legal guide">
+      <p><a class="btn" href="invoice.html?lang=cs">Vystavit fakturu</a></p>
+      <h2>Postup krok za krokem</h2>
+      <ol>
+        <li>Otevřete <a href="invoice.html?lang=cs">generátor faktur</a>. Odkaz ho otevře rovnou s českou fakturou.</li>
+        <li>Vyplňte své údaje. Stačí zadat <b>IČO</b> a kliknout na <b>ARES</b>: jméno a adresa se doplní z veřejného rejstříku. Údaje se zapamatují pro příště.</li>
+        <li>Zadejte číslo účtu ve tvaru <b>IBAN</b> (najdete ho v internetovém bankovnictví) a měnu <b>CZK</b>. Na faktuře se objeví <b>QR Platba</b>.</li>
+        <li>Doplňte odběratele (u firmy opět přes IČO a ARES) a položky faktury.</li>
+        <li>Klikněte na <b>Download PDF</b>, v okně tisku zvolte <b>Uložit jako PDF</b> a fakturu pošlete. Uložením do historie si zajistíte, že další faktura dostane navazující číslo.</li>
+      </ol>
+      <h2>Co musí obsahovat faktura neplátce DPH</h2>
+      <ul>
+        <li>označení dodavatele: jméno, adresa (místo podnikání) a IČO,</li>
+        <li>označení odběratele,</li>
+        <li>číslo faktury (jedinečné, faktury číslujte vzestupně),</li>
+        <li>datum vystavení a obvykle i datum splatnosti,</li>
+        <li>popis zboží nebo služby a částku,</li>
+        <li>u OSVČ zapsané v živnostenském rejstříku údaj o zápisu, například „Fyzická osoba zapsaná v živnostenském rejstříku“. Napište ho do pole <b>Footer note</b> ve svých údajích, zobrazí se v patičce faktury.</li>
+      </ul>
+      <p>Poznámku „Dodavatel není plátcem DPH.“ generátor přidá na českou fakturu sám, když nemáte zaškrtnuté placení DPH.</p>
+      <h2>Pokud jste plátce DPH</h2>
+      <p>Zaškrtněte <b>I charge VAT</b>. Faktura se změní na <b>daňový doklad</b> a přibude:</p>
+      <ul>
+        <li>DIČ dodavatele i odběratele,</li>
+        <li>datum uskutečnění zdanitelného plnění (DUZP),</li>
+        <li>sazba DPH u každé položky, základ a výše daně.</li>
+      </ul>
+      <p>Pro odběratele z jiného státu EU zvolte <b>Reverse charge</b>, faktura pak obsahuje poznámku o přenesení daňové povinnosti. Pro zákazníky mimo EU je volba <b>Export</b>.</p>
+      <h2>Jak funguje QR Platba</h2>
+      <p>QR kód obsahuje číslo účtu, částku, variabilní symbol (číslo faktury) a datum splatnosti. Odběratel ho naskenuje v mobilním bankovnictví a platbu jen potvrdí. Čte ho aplikace každé české banky.</p>
+      <h2>Kde jsou uložená data</h2>
+      <p>Jen ve vašem prohlížeči. Nic se neposílá na žádný server, proto si občas stáhněte zálohu historie a faktury uchovávejte jako PDF: doklady je potřeba archivovat několik let.</p>
+      <p class="cta"><a class="btn" href="invoice.html?lang=cs">Vystavit fakturu</a> <a class="btn btn-secondary" href="guides.html">Další návody</a></p>
+    </article>
+    <section class="seo">
+      <h2>Časté otázky</h2>
+      <details><summary>Je to opravdu zdarma?</summary><p>Ano, bez registrace, bez omezení počtu faktur a bez vodoznaku.</p></details>
+      <details><summary>Proč je formulář anglicky?</summary><p>Web je zatím v angličtině, ale samotná faktura je česky. Přepnete ji volbou Invoice language → Čeština.</p></details>
+      <details><summary>Nahradí to účetní program?</summary><p>Pro vystavování faktur ano. Daňovou evidenci nebo účetnictví ale vede zvlášť. Pravidla se mohou měnit, v případě pochybností se poraďte s účetní nebo daňovým poradcem.</p></details>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/common.js?v=10"></script>
+</body>
+</html>

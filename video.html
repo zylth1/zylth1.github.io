@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free online video cutter: trim, cut and delete parts | Ivy Tools</title>
+  <meta name="description" content="Trim a video from both ends, cut it into parts and delete the ones you do not want. No watermark, no upload: the video stays on your device.">
+  <link rel="canonical" href="https://zylth1.github.io/video.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Free online video cutter: trim, cut and delete parts | Ivy Tools">
+  <meta property="og:description" content="Trim a video from both ends, cut it into parts and delete the ones you do not want. No watermark, no upload: the video stays on your device.">
+  <meta property="og:url" content="https://zylth1.github.io/video.html">
+  <meta property="og:image" content="https://zylth1.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here. PDF, images, background remover, resume, invoice and QR tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <style>
+    .stage { display: grid; place-items: center; background: #000; border-radius: 14px; overflow: hidden; }
+    #video { max-width: 100%; max-height: 52vh; display: block; cursor: pointer; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 10px; }
+    .bar .time { font-variant-numeric: tabular-nums; font-weight: 500; margin: 0 6px; }
+    .bar label { display: flex; align-items: center; gap: 8px; margin: 0 0 0 auto; font-size: .85rem; }
+    .bar label input { width: 110px; }
+    #tl-scroll { overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 0 0 10px; touch-action: none; user-select: none; }
+    #tl-ruler { position: relative; overflow: hidden; height: 22px; border-bottom: 1px dotted var(--line-strong); cursor: pointer; }
+    #tl-ruler span { position: absolute; top: 3px; padding-left: 4px; border-left: 1px solid var(--line-strong); font-size: .7rem; color: var(--muted); white-space: nowrap; }
+    #tl-track { position: relative; height: 72px; margin-top: 8px; cursor: pointer; }
+    .clip { position: absolute; top: 0; bottom: 0; overflow: hidden; border-radius: 10px; background: var(--primary-soft);
+      border: 2px solid var(--bg); box-shadow: inset 0 0 0 1px var(--line-strong); }
+    .clip .strip { position: absolute; top: 0; bottom: 0; display: flex; pointer-events: none; }
+    .clip .strip img { height: 100%; object-fit: cover; flex: none; }
+    .clip.selected { border-color: var(--bud); }
+    .clip.selected::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--bud); border-radius: 8px; pointer-events: none; }
+    .trim { position: absolute; top: 0; bottom: 0; width: 12px; cursor: ew-resize; z-index: 1; opacity: .75;
+      background: linear-gradient(90deg, transparent 4px, var(--on-primary) 4px 6px, transparent 6px) var(--primary); }
+    .trim:hover { opacity: 1; }
+    .trim.left { left: 0; border-radius: 8px 0 0 8px; }
+    .trim.right { right: 0; border-radius: 0 8px 8px 0; }
+    #tl-head { position: absolute; top: -30px; bottom: -4px; width: 2px; margin-left: -1px; background: #ff4d5e; pointer-events: none; z-index: 2; }
+    #tl-head::before { content: ""; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top-color: #ff4d5e; }
+    .busy .bar, .busy #tl-scroll, .busy .actions { pointer-events: none; opacity: .55; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="5"></div>
+      <h1>Video editor</h1>
+      <p class="lead">Trim both ends, cut the video into parts and throw away what you do not want. No watermark, and your video never leaves your device.</p>
+    </section>
+
+    <div class="ad-slot" data-slot="top"></div>
+
+    <div class="card">
+      <label class="dropzone" id="drop">
+        <div class="dz-icon" data-icon="upload"></div>
+        <strong>Drop a video here</strong>
+        <span>MP4, WebM or MOV</span>
+        <input type="file" accept="video/*">
+      </label>
+
+      <div id="editor" class="hide">
+        <div class="stage"><video id="video" playsinline preload="auto"></video></div>
+        <div class="bar">
+          <button class="btn" id="play">▶ Play</button>
+          <span class="time" id="time">0:00.0 / 0:00.0</span>
+          <button class="btn btn-secondary" id="split" title="Cut at the red line (S)">✂ Cut</button>
+          <button class="btn btn-secondary" id="del" title="Delete the selected part (Delete)">Delete part</button>
+          <button class="btn btn-secondary" id="undo" title="Ctrl+Z">Undo</button>
+          <label>Zoom <input type="range" id="zoom" min="100" max="800" value="100"></label>
+        </div>
+        <div id="tl-scroll">
+          <div id="tl-ruler"></div>
+          <div id="tl-track"><div id="tl-head"></div></div>
+        </div>
+        <p class="hint">Drag the edges of a clip to trim it. Keys: Space play, S cut, Delete remove, arrows step one frame.</p>
+        <div class="actions">
+          <button class="btn btn-big" id="export">Export MP4</button>
+          <button class="btn btn-secondary" id="new">Another video</button>
+        </div>
+      </div>
+      <div class="progress hide"><div id="progress"></div></div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="ad-slot" data-slot="bottom"></div>
+
+    <section class="seo">
+      <h2>Questions</h2>
+      <details><summary>Is my video uploaded anywhere?</summary><p>No. Editing and exporting happen on your computer or phone, using the video tools built into your browser.</p></details>
+      <details><summary>How do I remove a part from the middle?</summary><p>Move the red line to where the part starts and press Cut, move it to where the part ends and press Cut again, then click the part in between and press Delete part.</p></details>
+      <details><summary>Is there a watermark or a length limit?</summary><p>No watermark and no fixed limit. Very long or very large videos need a lot of memory, so a computer handles them better than a phone.</p></details>
+      <details><summary>Which browser do I need?</summary><p>A current Chrome or Edge works best. Recent Firefox and Safari can export too, depending on the format of your video.</p></details>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/video.js?v=1"></script>
+</body>
+</html>

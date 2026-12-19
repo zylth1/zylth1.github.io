@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free PDF tools – merge, split, compress and sign PDFs | Ivy Tools</title>
+  <meta name="description" content="Merge, split, compress or sign PDFs for free, with no sign-up. Convert PDF to JPG and images to PDF. Your files are never uploaded.">
+  <link rel="canonical" href="https://zylth1.github.io/pdf.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Free PDF tools – merge, split, compress and sign PDFs | Ivy Tools">
+  <meta property="og:description" content="Merge, split, compress or sign PDFs for free, with no sign-up. Convert PDF to JPG and images to PDF. Your files are never uploaded.">
+  <meta property="og:url" content="https://zylth1.github.io/pdf.html">
+  <meta property="og:image" content="https://zylth1.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here. PDF, images, background remover, resume, invoice and QR tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <style>
+    .sign-stage { position: relative; display: inline-block; max-width: 100%; touch-action: none; }
+    .sign-stage canvas { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .sig-overlay { position: absolute; cursor: move; outline: 2px dashed var(--bud); background: rgba(163, 195, 74, .12); }
+    .sig-overlay img { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .sig-pad { border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; touch-action: none; width: 100%; height: 160px; cursor: crosshair; }
+    .page-nav { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="5"></div>
+      <h1>PDF tools</h1>
+      <p class="lead">Merge several PDFs into one, pick pages, shrink the file size, turn pages into images or sign a document. Everything happens in your browser.</p>
+    </section>
+
+    <div class="ad-slot" data-slot="top"></div>
+
+    <div class="card" id="pdf-app">
+      <div class="tabs">
+        <button class="tab" data-tab="merge">Merge</button>
+        <button class="tab" data-tab="split">Split</button>
+        <button class="tab" data-tab="compress">Compress</button>
+        <button class="tab" data-tab="to-images">PDF to images</button>
+        <button class="tab" data-tab="sign">Sign</button>
+      </div>
+
+      <!-- MERGE -->
+      <section class="panel" id="panel-merge">
+        <h2>Merge PDFs and images into one PDF</h2>
+        <label class="dropzone" id="merge-drop">
+          <div class="dz-icon" data-icon="upload"></div>
+          <strong>Drop PDFs or images here</strong>
+          <span>or click to choose files (PDF, JPG, PNG)</span>
+          <input type="file" accept="application/pdf,image/jpeg,image/png" multiple>
+        </label>
+        <ul class="file-list" id="merge-list"></ul>
+        <div class="actions">
+          <button class="btn btn-big" id="merge-run" disabled>Merge and download</button>
+          <button class="btn btn-secondary" id="merge-clear">Clear</button>
+        </div>
+        <div class="progress hide"><div id="merge-progress"></div></div>
+        <div class="status" id="merge-status"></div>
+      </section>
+
+      <!-- SPLIT -->
+      <section class="panel" id="panel-split" hidden>
+        <h2>Split a PDF or extract pages</h2>
+        <label class="dropzone" id="split-drop">
+          <div class="dz-icon" data-icon="upload"></div>
+          <strong>Drop a PDF here</strong>
+          <span>or click to choose a file</span>
+          <input type="file" accept="application/pdf">
+        </label>
+        <div id="split-options" class="hide mt">
+          <p id="split-info" class="muted"></p>
+          <div class="field">
+            <label class="check"><input type="radio" name="split-mode" value="each" checked> Every page as a separate PDF</label>
+            <label class="check"><input type="radio" name="split-mode" value="ranges"> By ranges (each range becomes one PDF)</label>
+            <label class="check"><input type="radio" name="split-mode" value="extract"> Selected pages into one PDF</label>
+          </div>
+          <div class="field" id="split-range-field">
+            <label for="split-ranges">Pages</label>
+            <input type="text" id="split-ranges" placeholder="e.g. 1-3, 5, 8-10">
+            <small>Separate pages or ranges with commas.</small>
+          </div>
+          <div class="actions"><button class="btn btn-big" id="split-run">Split and download</button></div>
+        </div>
+        <div class="status" id="split-status"></div>
+      </section>
+
+      <!-- COMPRESS -->
+      <section class="panel" id="panel-compress" hidden>
+        <h2>Reduce PDF file size</h2>
+        <label class="dropzone" id="compress-drop">
+          <div class="dz-icon" data-icon="upload"></div>
+          <strong>Drop a PDF here</strong>
+          <span>or click to choose a file</span>
+          <input type="file" accept="application/pdf">
+        </label>
+        <div id="compress-options" class="hide mt">
+          <p id="compress-info" class="muted"></p>
+          <div class="row">
+            <div class="field">
+              <label for="compress-level">Compression level</label>
+              <select id="compress-level">
+                <option value="1.4|0.75">Balanced (recommended)</option>
+                <option value="2|0.85">Light, higher quality</option>
+                <option value="1|0.6">Strong, smaller file</option>
+                <option value="0.75|0.45">Extreme, smallest file</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="check mt"><input type="checkbox" id="compress-gray"> Convert to black and white</label>
+            </div>
+          </div>
+          <div class="note">Compression turns the pages into images, so the text can no longer be selected or copied. It works best for scanned documents and PDFs full of photos.</div>
+          <div class="actions"><button class="btn btn-big" id="compress-run">Compress and download</button></div>
+          <div class="progress hide"><div id="compress-progress"></div></div>
+        </div>
+        <div class="status" id="compress-status"></div>
+      </section>
+
+      <!-- TO IMAGES -->
+      <section class="panel" id="panel-to-images" hidden>
+        <h2>Convert PDF to images (JPG / PNG)</h2>
+        <label class="dropzone" id="img-drop">
+          <div class="dz-icon" data-icon="upload"></div>
+          <strong>Drop a PDF here</strong>
+          <span>or click to choose a file</span>
+          <input type="file" accept="application/pdf">
+        </label>
+        <div id="img-options" class="hide mt">
+          <p id="img-info" class="muted"></p>
+          <div class="row">
+            <div class="field">
+              <label for="img-format">Format</label>
+              <select id="img-format">
+                <option value="image/jpeg">JPG</option>
+                <option value="image/png">PNG</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="img-dpi">Resolution</label>
+              <select id="img-dpi">
+                <option value="1">72 DPI (small)</option>
+                <option value="2.0833" selected>150 DPI (screen)</option>
+                <option value="4.1667">300 DPI (print)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="img-pages">Pages <small>(empty = all)</small></label>
+              <input type="text" id="img-pages" placeholder="e.g. 1-3, 5">
+            </div>
+          </div>
+          <div class="actions"><button class="btn btn-big" id="img-run">Convert and download</button></div>
+          <div class="progress hide"><div id="img-progress"></div></div>
+        </div>
+        <div class="status" id="img-status"></div>
+      </section>
+
+      <!-- SIGN -->
+      <section class="panel" id="panel-sign" hidden>
+        <h2>Sign a PDF</h2>
+        <label class="dropzone" id="sign-drop">
+          <div class="dz-icon" data-icon="upload"></div>
+          <strong>Drop the PDF you want to sign here</strong>
+          <span>or click to choose a file</span>
+          <input type="file" accept="application/pdf">
+        </label>
+        <div id="sign-ui" class="hide mt">
+          <div class="split">
+            <div>
+              <h3>1. Your signature</h3>
+              <div class="tabs" id="sig-mode">
+                <button class="tab btn-sm active" data-mode="draw">Draw</button>
+                <button class="tab btn-sm" data-mode="type">Type</button>
+                <button class="tab btn-sm" data-mode="upload">Upload image</button>
+              </div>
+              <div id="sig-draw">
+                <canvas class="sig-pad" id="sig-pad"></canvas>
+                <div class="row-tight mt">
+                  <input type="color" id="sig-color" value="#1a2a8f" title="Ink color">
+                  <button class="btn btn-secondary btn-sm" id="sig-clear">Clear</button>
+                </div>
+              </div>
+              <div id="sig-type" class="hide">
+                <input type="text" id="sig-text" placeholder="Jane Smith">
+                <small class="hint">Your name is drawn in a handwriting-style font.</small>
+              </div>
+              <div id="sig-upload" class="hide">
+                <input type="file" id="sig-file" accept="image/*">
+                <small class="hint">A PNG with a transparent background works best. A white background is removed automatically.</small>
+              </div>
+              <div class="actions"><button class="btn" id="sig-place">Place signature on the page</button></div>
+
+              <h3 class="mt">2. Position</h3>
+              <p class="hint">Drag the signature to the right spot. Use the slider to change its size.</p>
+              <label for="sig-size">Signature size</label>
+              <input type="range" id="sig-size" min="5" max="70" value="25">
+              <div class="actions">
+                <button class="btn btn-secondary" id="sig-apply" disabled>Add to this page</button>
+              </div>
+              <h3 class="mt">3. Done</h3>
+              <p class="hint" id="sig-count">No signature added yet.</p>
+              <div class="actions">
+                <button class="btn btn-big" id="sig-download" disabled>Download signed PDF</button>
+                <button class="btn btn-danger btn-sm" id="sig-undo" disabled>Undo last</button>
+              </div>
+            </div>
+            <div>
+              <div class="page-nav">
+                <button class="btn btn-secondary btn-sm" id="sign-prev">← Previous</button>
+                <span id="sign-page-label"></span>
+                <button class="btn btn-secondary btn-sm" id="sign-next">Next →</button>
+              </div>
+              <div class="sign-stage" id="sign-stage">
+                <canvas id="sign-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="status" id="sign-status"></div>
+      </section>
+    </div>
+
+    <div class="ad-slot" data-slot="bottom"></div>
+
+    <section class="seo">
+      <h2>PDF questions</h2>
+      <details><summary>How do I merge several PDFs into one?</summary><p>In the Merge tab, choose or drop your files, set the order with the arrows and click Merge and download. You can add JPG or PNG photos to the PDF too.</p></details>
+      <details><summary>How do I make a PDF small enough to email?</summary><p>Open the Compress tab, add the PDF and pick a compression level. Scanned documents and PDFs with photos shrink the most.</p></details>
+      <details><summary>Is the signature legally valid?</summary><p>The signature image replaces a handwritten signature on a printed document. It is not a certified electronic signature. Some authorities may require a qualified electronic signature.</p></details>
+      <details><summary>Are my documents uploaded to a server?</summary><p>No. All processing happens in your browser and the document never leaves your device.</p></details>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/pdf.js?v=10"></script>
+</body>
+</html>

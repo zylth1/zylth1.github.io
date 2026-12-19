@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free invoice generator with payment QR code | Ivy Tools</title>
+  <meta name="description" content="Create invoices for free online: any currency, VAT or no VAT, a scan-to-pay QR code for SEPA and Czech payments, and a saved invoice history. No sign-up, your data stays in your browser.">
+  <link rel="canonical" href="https://zylth1.github.io/invoice.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Free invoice generator with payment QR code | Ivy Tools">
+  <meta property="og:description" content="Create invoices for free online: any currency, VAT or no VAT, a scan-to-pay QR code for SEPA and Czech payments, and a saved invoice history. No sign-up, your data stays in your browser.">
+  <meta property="og:url" content="https://zylth1.github.io/invoice.html">
+  <meta property="og:image" content="https://zylth1.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here. PDF, images, background remover, resume, invoice and QR tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/doc.css?v=10">
+  <style>
+    details.block { border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; background: var(--surface); }
+    details.block > summary { font-weight: 600; cursor: pointer; padding: 2px 0; }
+    details.block[open] > summary { margin-bottom: 12px; }
+    .item-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr 34px; gap: 6px; align-items: end; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px dotted var(--line-strong); }
+    .item-row.no-vat { grid-template-columns: 1fr 1fr 1.4fr 34px; }
+    .item-row .f-desc { grid-column: 1 / -1; }
+    .item-row .field { margin: 0; min-width: 0; }
+    .item-row label { font-size: .75rem; color: var(--muted); }
+    .history { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow: auto; }
+    .history li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dotted var(--line-strong); font-size: .9rem; }
+    .history li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="19"></div>
+      <h1>Invoice generator</h1>
+      <p class="lead">Fill in your invoice and download it as a PDF. Your client can pay by scanning the QR code in their banking app. Your details and invoices are stored only in this browser.</p>
+    </section>
+
+    <div class="ad-slot" data-slot="top"></div>
+
+    <div class="split">
+      <div id="inv-form">
+        <details class="block" open id="supplier-block">
+          <summary>From (you)</summary>
+          <div class="field"><label>Name / company name</label><input type="text" data-bind="supplier.name"></div>
+          <div class="field"><label>Address</label><textarea rows="2" data-bind="supplier.address" placeholder="12 High Street&#10;London SW1A 1AA"></textarea></div>
+          <div class="row">
+            <div class="field"><label>Company number</label><div class="row-tight"><input type="text" data-bind="supplier.ico" style="flex:1"><button class="btn btn-secondary btn-sm" data-ares="supplier" title="Fill in from the Czech business register (ARES)">ARES</button></div></div>
+            <div class="field"><label>VAT / tax ID</label><input type="text" data-bind="supplier.dic"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label class="check"><input type="checkbox" data-bind="supplier.vatPayer"> I charge VAT / sales tax</label></div>
+            <div class="field vat-only"><label>Tax name</label>
+              <select data-bind="supplier.taxName"><option value="VAT">VAT</option><option value="GST">GST</option><option value="Sales tax">Sales tax</option><option value="Tax">Tax</option></select></div>
+          </div>
+          <div class="field"><label>IBAN or account number</label><input type="text" data-bind="supplier.account" placeholder="DE89 3704 0044 0532 0130 00"><small id="acc-err" class="hint"></small></div>
+          <div class="row">
+            <div class="field"><label>BIC / SWIFT <small>(optional)</small></label><input type="text" data-bind="supplier.bic"></div>
+            <div class="field"><label>Email</label><input type="email" data-bind="supplier.email"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Phone</label><input type="tel" data-bind="supplier.phone"></div>
+            <div class="field"><label>Footer note</label><input type="text" data-bind="supplier.registry" placeholder="e.g. Registered in England No. 0123456"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Logo <small>(optional)</small></label><input type="file" id="logo-file" accept="image/*"></div>
+            <div class="field"><label>Stamp / signature <small>(optional)</small></label><input type="file" id="stamp-file" accept="image/*"></div>
+          </div>
+          <div class="row-tight"><button class="btn btn-secondary btn-sm" id="logo-del">Remove logo</button><button class="btn btn-secondary btn-sm" id="stamp-del">Remove stamp</button></div>
+          <p class="hint mt">Your details are remembered for the next invoice.</p>
+        </details>
+
+        <details class="block" open>
+          <summary>Bill to</summary>
+          <div class="field"><label>Name / company</label><input type="text" data-bind="customer.name" list="customers"></div>
+          <datalist id="customers"></datalist>
+          <div class="field"><label>Address</label><textarea rows="2" data-bind="customer.address"></textarea></div>
+          <div class="row">
+            <div class="field"><label>Company number</label><div class="row-tight"><input type="text" data-bind="customer.ico" style="flex:1"><button class="btn btn-secondary btn-sm" data-ares="customer" title="Fill in from the Czech business register (ARES)">ARES</button></div></div>
+            <div class="field"><label>VAT / tax ID</label><input type="text" data-bind="customer.dic"></div>
+          </div>
+          <p class="hint" id="ares-status"></p>
+        </details>
+
+        <details class="block" open>
+          <summary>Invoice</summary>
+          <div class="row">
+            <div class="field"><label>Invoice number</label><input type="text" data-bind="number"></div>
+            <div class="field"><label>Payment reference</label><input type="text" data-bind="vs"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Issue date</label><input type="date" data-bind="issued"></div>
+            <div class="field"><label>Due date</label><input type="date" data-bind="due"></div>
+            <div class="field vat-only"><label>Tax point</label><input type="date" data-bind="taxDate"></div>
+          </div>
+          <div class="field vat-only"><label>Tax treatment</label>
+            <select data-bind="taxMode">
+              <option value="standard">Standard: charge tax on items</option>
+              <option value="reverse">Reverse charge (business customer in another EU country)</option>
+              <option value="export">Export outside the EU (no VAT)</option>
+            </select><small class="hint" id="tax-mode-hint"></small></div>
+          <div class="row">
+            <div class="field"><label>Currency</label>
+              <select data-bind="currency"><option>EUR</option><option>USD</option><option>GBP</option><option>CZK</option><option>PLN</option><option>CHF</option><option>CAD</option><option>AUD</option></select></div>
+            <div class="field"><label>Payment method</label>
+              <select data-bind="payment"><option>Bank transfer</option><option>Cash</option><option>Card</option><option>PayPal</option></select></div>
+            <div class="field"><label>Color</label><input type="color" data-bind="color"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Invoice language</label>
+              <select data-bind="lang"><option value="en">English</option><option value="cs">Čeština (Czech)</option></select></div>
+          </div>
+        </details>
+
+        <details class="block" open>
+          <summary>Items</summary>
+          <div id="items"></div>
+          <button class="btn btn-secondary btn-sm" id="add-item">+ Add item</button>
+          <p class="hint mt vat-only">Enter prices without tax.</p>
+        </details>
+
+        <details class="block" open>
+          <summary>Note</summary>
+          <textarea rows="2" data-bind="note" placeholder="e.g. Thank you for your business."></textarea>
+        </details>
+
+        <details class="block" open>
+          <summary>Saved invoices (<span id="hist-count">0</span>)</summary>
+          <ul class="history" id="history"></ul>
+          <p class="hint mt">Invoices are stored only in this browser. Back them up with the button below.</p>
+          <div class="row-tight">
+            <button class="btn btn-secondary btn-sm" id="hist-export">Back up all</button>
+            <label class="btn btn-secondary btn-sm">Restore backup<input type="file" id="hist-import" accept="application/json" hidden></label>
+          </div>
+        </details>
+      </div>
+
+      <div class="sticky">
+        <div class="actions" style="margin:0 0 12px">
+          <button class="btn btn-big" id="inv-pdf">Download PDF</button>
+          <button class="btn btn-secondary" id="inv-save">Save to history</button>
+          <button class="btn btn-secondary" id="inv-new">New invoice</button>
+        </div>
+        <p class="hint" id="inv-msg"></p>
+        <div class="paper-wrap" id="paper-wrap">
+          <div class="paper-scale" id="paper-scale"><div class="paper" id="paper"></div></div>
+        </div>
+        <p class="hint mt">Tip: in the print dialog choose "Save as PDF" and turn off "Headers and footers".</p>
+      </div>
+    </div>
+
+    <div class="ad-slot" data-slot="bottom"></div>
+
+    <section class="seo">
+      <h2>Invoicing questions</h2>
+      <details><summary>What should an invoice include?</summary><p>Usually your name and address, your client's name and address, a unique invoice number, the issue date, a description of the goods or services, the amounts and the payment details. If you are VAT registered, add your VAT number, the tax point and the VAT for each rate. Rules differ by country, so check what yours requires.</p></details>
+      <details><summary>How does the payment QR code work?</summary><p>The invoice shows a QR code with your IBAN, the amount and the reference. Your client scans it in their banking app and doesn't have to type anything. Euro invoices use the SEPA / EPC standard. Czech accounts in CZK or EUR use the Czech QR Platba standard.</p></details>
+      <details><summary>Where are my invoices stored?</summary><p>Only in your browser on this device. Download a backup now and then and keep the PDFs, because many countries require you to keep invoices for several years.</p></details>
+      <details><summary>Can it replace accounting software?</summary><p>For freelancers with a few invoices a month it often can. For expenses, tax returns or stock you will still need accounting software or an accountant.</p></details>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/invoice.js?v=10"></script>
+</body>
+</html>

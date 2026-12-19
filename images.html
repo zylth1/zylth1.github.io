@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resize photos, HEIC to JPG, compress images for free | Ivy Tools</title>
+  <meta name="description" content="Resize and crop photos, convert HEIC to JPG or WebP to PNG, compress images and remove EXIF location data. Free, in bulk and without uploading anything.">
+  <link rel="canonical" href="https://zylth1.github.io/images.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Resize photos, HEIC to JPG, compress images for free | Ivy Tools">
+  <meta property="og:description" content="Resize and crop photos, convert HEIC to JPG or WebP to PNG, compress images and remove EXIF location data. Free, in bulk and without uploading anything.">
+  <meta property="og:url" content="https://zylth1.github.io/images.html">
+  <meta property="og:image" content="https://zylth1.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here. PDF, images, background remover, resume, invoice and QR tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <style>
+    .crop-wrap { position: relative; display: inline-block; max-width: 100%; user-select: none; touch-action: none; }
+    .crop-wrap img { display: block; max-width: 100%; max-height: 65vh; }
+    .crop-box { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .5); cursor: move; outline: 1px solid rgba(0,0,0,.4); }
+    .crop-box .h { position: absolute; width: 16px; height: 16px; background: #fff; border: 2px solid #1f5230; border-radius: 50%; }
+    .crop-box .h.nw { left: -9px; top: -9px; cursor: nwse-resize; }
+    .crop-box .h.ne { right: -9px; top: -9px; cursor: nesw-resize; }
+    .crop-box .h.sw { left: -9px; bottom: -9px; cursor: nesw-resize; }
+    .crop-box .h.se { right: -9px; bottom: -9px; cursor: nwse-resize; }
+    .crop-overflow { overflow: hidden; display: inline-block; max-width: 100%; }
+    .result-item .sub b { color: var(--ok); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="7"></div>
+      <h1>Image tools</h1>
+      <p class="lead">Shrink photos for the web or email, convert iPhone HEIC photos to JPG, crop images and remove hidden location data. Hundreds of photos at once is fine.</p>
+    </section>
+
+    <div class="ad-slot" data-slot="top"></div>
+
+    <div class="split">
+      <div class="card">
+        <h2>Settings</h2>
+        <div class="field">
+          <label for="out-format">Output format</label>
+          <select id="out-format">
+            <option value="image/jpeg">JPG (photos, smallest)</option>
+            <option value="image/webp">WebP (modern, small)</option>
+            <option value="image/png">PNG (lossless, transparency)</option>
+            <option value="keep">Keep original</option>
+          </select>
+        </div>
+        <div class="field" id="quality-field">
+          <label for="quality">Quality: <span id="quality-val">82</span> %</label>
+          <input type="range" id="quality" min="30" max="100" value="82">
+          <small>Lower quality means a smaller file. Around 80 % you will hardly see a difference.</small>
+        </div>
+        <div class="field">
+          <label for="resize-mode">Resize</label>
+          <select id="resize-mode">
+            <option value="none">Don't resize</option>
+            <option value="max" selected>Longest side at most…</option>
+            <option value="width">Exact width…</option>
+            <option value="percent">Percent of original size</option>
+          </select>
+        </div>
+        <div class="field" id="resize-value-field">
+          <label for="resize-value" id="resize-label">Pixels</label>
+          <input type="number" id="resize-value" value="1920" min="1">
+          <div class="row-tight mt" id="resize-presets">
+            <button class="btn btn-secondary btn-sm" data-v="1080">1080</button>
+            <button class="btn btn-secondary btn-sm" data-v="1920">1920 (Full HD)</button>
+            <button class="btn btn-secondary btn-sm" data-v="2560">2560</button>
+            <button class="btn btn-secondary btn-sm" data-v="800">800 (web shop)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="strip-exif" checked disabled> Remove EXIF (GPS location, camera, date)</label>
+          <small>Metadata is always removed during conversion. The photo is still rotated correctly first.</small>
+        </div>
+        <div class="field">
+          <label for="bg-color">Background instead of transparency (for JPG)</label>
+          <input type="color" id="bg-color" value="#ffffff">
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <label class="dropzone" id="drop">
+            <div class="dz-icon" data-icon="upload"></div>
+            <strong>Drop images here</strong>
+            <span>JPG, PNG, WebP, HEIC, GIF, BMP… as many as you like</span>
+            <input type="file" accept="image/*,.heic,.heif" multiple>
+          </label>
+          <ul class="file-list" id="list"></ul>
+          <div class="actions">
+            <button class="btn btn-big" id="run" disabled>Convert and download</button>
+            <button class="btn btn-secondary" id="clear">Clear</button>
+          </div>
+          <div class="progress hide"><div id="progress"></div></div>
+          <div class="status" id="status"></div>
+        </div>
+        <div class="card hide" id="results-card">
+          <h2>Results</h2>
+          <ul class="file-list" id="results"></ul>
+          <div class="actions"><button class="btn" id="zip-all">Download all as ZIP</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-slot" data-slot="bottom"></div>
+
+    <section class="seo">
+      <h2>Questions</h2>
+      <details><summary>How do I convert iPhone HEIC photos to JPG?</summary><p>Drop the HEIC photos here, choose JPG as the format and click Convert. The finished photos download right away, or in one ZIP if there are several.</p></details>
+      <details><summary>Why remove EXIF data?</summary><p>Phone photos often contain the exact GPS location where they were taken. Sharing them online can reveal your home address. Converting the photo removes that data.</p></details>
+      <details><summary>How do I make a photo small enough for email?</summary><p>Choose "Longest side at most 1920" and a quality of about 80 %. A typical phone photo shrinks from 3–5 MB to 300–600 KB.</p></details>
+    </section>
+  </main>
+
+  <!-- Crop dialog -->
+  <div class="modal" id="crop-modal" hidden>
+    <div class="modal-box">
+      <div class="section-title"><h2>Crop image</h2><button class="btn btn-secondary btn-sm" id="crop-cancel">Close</button></div>
+      <div class="row-tight" id="crop-ratios" style="margin-bottom:12px">
+        <span class="hint">Aspect ratio:</span>
+        <button class="btn btn-secondary btn-sm" data-r="0">Free</button>
+        <button class="btn btn-secondary btn-sm" data-r="1">1:1</button>
+        <button class="btn btn-secondary btn-sm" data-r="1.3333">4:3</button>
+        <button class="btn btn-secondary btn-sm" data-r="1.7778">16:9</button>
+        <button class="btn btn-secondary btn-sm" data-r="0.8">4:5 (Instagram)</button>
+        <button class="btn btn-secondary btn-sm" data-r="0.7071">A4 portrait</button>
+      </div>
+      <div class="center">
+        <div class="crop-overflow"><div class="crop-wrap" id="crop-wrap">
+          <img id="crop-img" alt="">
+          <div class="crop-box" id="crop-box"><span class="h nw" data-h="nw"></span><span class="h ne" data-h="ne"></span><span class="h sw" data-h="sw"></span><span class="h se" data-h="se"></span></div>
+        </div></div>
+      </div>
+      <p class="hint center" id="crop-size"></p>
+      <div class="actions" style="justify-content:flex-end">
+        <button class="btn btn-danger" id="crop-reset">Remove crop</button>
+        <button class="btn" id="crop-ok">Apply crop</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/images.js?v=10"></script>
+</body>
+</html>

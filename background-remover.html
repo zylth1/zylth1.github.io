@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remove background from image for free with AI | Ivy Tools</title>
+  <meta name="description" content="Remove the background from any photo for free, in full resolution. The AI runs right in your browser and your photo is never uploaded. Get a transparent PNG or pick a background color.">
+  <link rel="canonical" href="https://zylth1.github.io/background-remover.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Remove background from image for free with AI | Ivy Tools">
+  <meta property="og:description" content="Remove the background from any photo for free, in full resolution. The AI runs right in your browser and your photo is never uploaded. Get a transparent PNG or pick a background color.">
+  <meta property="og:url" content="https://zylth1.github.io/background-remover.html">
+  <meta property="og:image" content="https://zylth1.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here. PDF, images, background remover, resume, invoice and QR tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=10">
+  <style>
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 700px) { .compare { grid-template-columns: 1fr; } }
+    .compare figure { margin: 0; }
+    .compare figcaption { font-weight: 500; font-size: .9rem; margin-bottom: 6px; color: var(--muted); }
+    .compare .imgbox { border-radius: 14px; border: 1px solid var(--line); overflow: hidden; display: grid; place-items: center; min-height: 200px; }
+    .compare img, .compare canvas { max-width: 100%; max-height: 60vh; display: block; }
+    #out { cursor: pointer; }
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line-strong); cursor: pointer; padding: 0; }
+    .swatch.active { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="9"></div>
+      <h1>Background remover</h1>
+      <p class="lead">AI cuts a person, pet or product out of your photo. Full resolution, no watermark, and your photo is never uploaded to anyone's server.</p>
+    </section>
+
+    <div class="ad-slot" data-slot="top"></div>
+
+    <div class="card">
+      <label class="dropzone" id="drop">
+        <div class="dz-icon" data-icon="upload"></div>
+        <strong>Drop a photo here</strong>
+        <span>JPG, PNG or WebP</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <div class="row mt">
+        <div class="field">
+          <label for="model">AI model quality</label>
+          <select id="model">
+            <option value="best">Best (98 MB download, computers)</option>
+            <option value="isnet_quint8">Fast (44 MB download, good for phones)</option>
+            <option value="isnet_fp16">High (88 MB download)</option>
+          </select>
+        </div>
+      </div>
+      <div class="info" id="first-note">The AI model is downloaded the first time you use it. Your browser keeps it, so next time it starts quickly.</div>
+      <div class="progress hide"><div id="progress"></div></div>
+      <div class="status" id="status"></div>
+
+      <div id="result" class="hide mt">
+        <div class="actions" style="margin: 0 0 14px"><button class="btn add-another">+ Add another picture</button></div>
+        <div class="compare">
+          <figure><figcaption>Original</figcaption><div class="imgbox"><img id="orig" alt="Original photo"></div></figure>
+          <figure><figcaption>Background removed</figcaption><div class="imgbox checker" id="out-box"><canvas id="out" title="Click to fix the edges with a brush"></canvas></div></figure>
+        </div>
+        <div class="mt">
+          <label>Background</label>
+          <div class="swatches" id="swatches">
+            <button class="swatch checker active" data-c="" title="Transparent"></button>
+            <button class="swatch" data-c="#ffffff" style="background:#fff" title="White"></button>
+            <button class="swatch" data-c="#000000" style="background:#000" title="Black"></button>
+            <button class="swatch" data-c="#ece6d3" style="background:#ece6d3" title="Cream"></button>
+            <button class="swatch" data-c="#1f5230" style="background:#1f5230" title="Ivy green"></button>
+            <button class="swatch" data-c="#dbe7f5" style="background:#dbe7f5" title="Light blue"></button>
+            <input type="color" id="custom-color" value="#a3c34a" title="Custom color">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-big" id="dl-png">Download PNG</button>
+          <button class="btn btn-secondary" id="fix">Fix with brush</button>
+          <button class="btn btn-secondary" id="dl-jpg">Download JPG</button>
+          <button class="btn btn-secondary add-another">+ Add another picture</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-slot" data-slot="bottom"></div>
+
+    <section class="seo">
+      <h2>Questions</h2>
+      <details><summary>Is it really free, even in full resolution?</summary><p>Yes. You download the result at the same resolution as the original, with no watermark and no limit on the number of photos.</p></details>
+      <details><summary>Where is my photo uploaded?</summary><p>Nowhere. The AI model is downloaded into your browser and processes the photo on your own device.</p></details>
+      <details><summary>The cutout is not perfect. Can I fix it?</summary><p>Yes. Click the result or press Fix with brush, then paint back what is missing with a soft brush, or erase leftover background. What you add is highlighted in red.</p></details>
+      <details><summary>What is it good for?</summary><p>Product photos for an online shop, profile pictures, ID photos with a white background, collages and presentations.</p></details>
+      <details><summary>Why is it slow?</summary><p>The first run downloads the model. After that, processing takes from a few seconds to a minute depending on your device. Computers are usually faster than phones.</p></details>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/bg.js?v=14"></script>
+</body>
+</html>
