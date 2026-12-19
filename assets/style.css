@@ -555,3 +555,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 @media (min-width: 981px) {
   #cv-form { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 }
+.rt-sep { width: 1px; align-self: stretch; margin: 3px 3px; background: var(--line-strong); }
+.rt-bar .rt-size { width: 32px; font: 700 .8rem/1 system-ui, sans-serif; }
+.rt-bar .rt-size-up { font-size: .95rem; }
+.rt-size-val { align-self: center; min-width: 3.1em; text-align: center; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }

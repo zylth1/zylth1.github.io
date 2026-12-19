@@ -32,7 +32,7 @@ const LISTS = {
 };
 
 const EMPTY = () => ({
-  template: 'modern', color: '#1f5230', scale: 1,
+  template: 'modern', color: '#1f5230', scale: 1, styles: {},
   personal: { name: '', title: '', email: '', phone: '', city: '', web: '', photo: '' },
   summary: '', experience: [{}], education: [{}], languages: [{}],
   skills: '', courses: '', interests: '', driving: false,
@@ -217,11 +217,17 @@ bar.hidden = true;
 bar.setAttribute('role', 'toolbar');
 bar.setAttribute('aria-label', 'Text formatting');
 bar.innerHTML = FORMATS.map(([cmd, label, title]) =>
-  `<button type="button" data-cmd="${cmd}" class="rt-${cmd}" title="${title}" aria-label="${title}" aria-pressed="false">${label}</button>`).join('');
+  `<button type="button" data-cmd="${cmd}" class="rt-${cmd}" title="${title}" aria-label="${title}" aria-pressed="false">${label}</button>`).join('') +
+  `<span class="rt-sep"></span>
+  <button type="button" data-size="-1" class="rt-size" title="Smaller text" aria-label="Smaller text">A−</button>
+  <span class="rt-size-val" aria-live="polite">100%</span>
+  <button type="button" data-size="1" class="rt-size rt-size-up" title="Bigger text" aria-label="Bigger text">A+</button>`;
 document.body.appendChild(bar);
 let editing = null;
 const editable = t => t?.closest?.('.rt, #paper [data-edit]');
-const formattable = el => el && (el.classList.contains('rt') || el.dataset.kind !== 'plain');
+const pathOf = el => el.dataset.edit || el.dataset.bind || el.dataset.item;
+const isPlain = el => el.dataset.kind === 'plain';
+const formattable = el => !!el;
 function placeBar() {
   if (!editing) return;
   const r = editing.getBoundingClientRect(), h = bar.offsetHeight || 32;
@@ -230,13 +236,38 @@ function placeBar() {
   bar.style.top = `${Math.max(header + 4, Math.min(top, innerHeight - h - 4))}px`;
   bar.style.left = `${Math.max(4, Math.min(r.right - bar.offsetWidth, innerWidth - bar.offsetWidth - 4))}px`;
 }
+const CSS_ON = {
+  bold: cs => +cs.fontWeight >= 600 || cs.fontWeight === 'bold',
+  italic: cs => cs.fontStyle === 'italic',
+  underline: cs => /underline/.test(cs.textDecorationLine || cs.textDecoration),
+};
 function markBar() {
   if (!editing) return;
+  const cs = isPlain(editing) && getComputedStyle(editing);
   bar.querySelectorAll('[data-cmd]').forEach(b => {
     let on = false;
-    try { on = document.queryCommandState(b.dataset.cmd); } catch { /* ignore */ }
+    try { on = cs ? CSS_ON[b.dataset.cmd](cs) : document.queryCommandState(b.dataset.cmd); } catch { /* ignore */ }
     b.setAttribute('aria-pressed', on);
   });
+  const size = state.styles?.[pathOf(editing)]?.size || 1;
+  bar.querySelector('.rt-size-val').textContent = `${Math.round(size * 100)}%`;
+}
+// Short texts (name, job title, company…) are formatted as a whole
+function toggleWhole(el, cmd) {
+  const path = pathOf(el);
+  const st = (state.styles[path] ??= {});
+  st[cmd] = !CSS_ON[cmd](getComputedStyle(el));
+  styleField(path);
+  save();
+}
+function changeSize(el, step) {
+  const path = pathOf(el);
+  const st = (state.styles[path] ??= {});
+  st.size = Math.round(Math.min(2.5, Math.max(0.6, (st.size || 1) + step * 0.1)) * 100) / 100;
+  if (st.size === 1) delete st.size;
+  styleField(path);
+  showFill();
+  save();
 }
 document.addEventListener('focusin', e => {
   const el = editable(e.target);
@@ -251,11 +282,16 @@ addEventListener('scroll', placeBar, { capture: true, passive: true });
 addEventListener('resize', placeBar);
 bar.addEventListener('mousedown', e => e.preventDefault()); // keep the text selected
 bar.addEventListener('click', e => {
-  const b = e.target.closest('[data-cmd]');
+  const b = e.target.closest('[data-cmd], [data-size]');
   if (!b || !editing) return;
-  document.execCommand('styleWithCSS', false, false);
-  document.execCommand(b.dataset.cmd);
+  if (b.dataset.size) changeSize(editing, +b.dataset.size);
+  else if (isPlain(editing)) toggleWhole(editing, b.dataset.cmd);
+  else {
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand(b.dataset.cmd);
+  }
   markBar();
+  placeBar();
 });
 document.addEventListener('selectionchange', markBar);
 // pasted text comes in plain, without fonts and colours from elsewhere
@@ -275,7 +311,8 @@ document.addEventListener('keydown', e => {
   const cmd = { b: 'bold', i: 'italic', u: 'underline' }[e.key.toLowerCase()];
   if (!cmd) return;
   e.preventDefault();
-  if (!plain) { document.execCommand(cmd); markBar(); }
+  if (plain) toggleWhole(el, cmd); else document.execCommand(cmd);
+  markBar();
 });
 
 // photo: scale down to 400 px so it fits in browser storage
@@ -553,7 +590,20 @@ function syncField(path) {
   if (!f) return;
   if (f.classList.contains('rt')) f.innerHTML = editorHtml(v); else f.value = v;
 }
+// size and whole-text formatting chosen with the bar, per text
+function styleField(path) {
+  const st = state.styles?.[path] || {};
+  paper.querySelectorAll(`[data-edit="${CSS.escape(path)}"]`).forEach(el => {
+    el.style.fontSize = st.size ? `${st.size}em` : '';
+    el.style.fontWeight = st.bold === undefined ? '' : st.bold ? '700' : '400';
+    el.style.fontStyle = st.italic === undefined ? '' : st.italic ? 'italic' : 'normal';
+    el.style.textDecoration = st.underline === undefined ? '' : st.underline ? 'underline' : 'none';
+    if (st.size && !/^(plain|rich)$/.test(el.dataset.kind)) el.style.display = 'block';
+  });
+}
 function makeEditable() {
+  state.styles ??= {};
+  Object.keys(state.styles).forEach(styleField);
   paper.querySelectorAll('[data-edit]').forEach(el => {
     if (el.dataset.kind === 'plain') {
       try { el.contentEditable = 'plaintext-only'; } catch { el.contentEditable = 'true'; }
