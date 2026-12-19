@@ -32,16 +32,16 @@ const LISTS = {
 };
 
 const EMPTY = () => ({
-  template: 'modern', color: '#1f5230',
+  template: 'modern', color: '#1f5230', scale: 1,
   personal: { name: '', title: '', email: '', phone: '', city: '', web: '', photo: '' },
   summary: '', experience: [{}], education: [{}], languages: [{}],
   skills: '', courses: '', interests: '', driving: false,
 });
 
 const SAMPLE = {
-  template: 'modern', color: '#1f5230',
+  template: 'modern', color: '#1f5230', scale: 1,
   personal: { name: 'Jane Smith', title: 'Marketing Specialist', email: 'jane.smith@example.com', phone: '+44 7700 900123', city: 'Manchester', web: 'linkedin.com/in/janesmith', photo: '' },
-  summary: 'Marketing specialist with 6 years of experience in online marketing and social media. I love numbers, testing and campaigns that deliver measurable results. Looking for a role where I can lead a small team.',
+  summary: 'Marketing specialist with <b>6 years</b> of experience in online marketing and social media. I love numbers, testing and campaigns that deliver measurable results. Looking for a role where I can lead a small team.',
   experience: [
     { role: 'Online Marketing Specialist', company: 'Garden Store Ltd', from: '03/2021', to: 'Present', desc: '- Ran Google Ads and Meta campaigns with a monthly budget of £15,000\n- Grew PPC revenue by 38 % in a year on the same budget\n- Built email marketing from scratch (25,000 subscribers)' },
     { role: 'Junior Marketer', company: 'Kreativ Agency', from: '09/2018', to: '02/2021', desc: '- Managed social media for 8 clients\n- Created content and campaign performance reports' },
@@ -68,6 +68,65 @@ function setPath(obj, path, value) {
 const splitList = s => String(s || '').split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
 const filled = obj => Object.values(obj || {}).some(v => String(v || '').trim());
 
+// ---------- rich text (bold / italic / underline) ----------
+// Rich fields are stored as text with only <b>, <i> and <u> tags; everything
+// else is escaped (&lt; &gt; &amp;). rich() turns that into safe HTML.
+function rich(text) {
+  const html = esc(text).replace(/&lt;(\/?)([biu])&gt;/g, '<$1$2>').replace(/&amp;(lt|gt|amp);/g, '&$1;');
+  // balance the tags so a broken backup cannot make the rest of the page bold
+  const stack = [];
+  const out = html.replace(/<(\/?)([biu])>/g, (m, close, t) => {
+    if (!close) { stack.push(t); return m; }
+    const at = stack.lastIndexOf(t);
+    if (at < 0) return '';
+    const closed = stack.splice(at).reverse();
+    return closed.map(x => `</${x}>`).join('') + closed.slice(0, -1).reverse().map(x => (stack.push(x), `<${x}>`)).join('');
+  });
+  return out + stack.reverse().map(t => `</${t}>`).join('');
+}
+const richBlock = text => rich(text).replace(/\n/g, '<br>');
+
+// stored text -> editor content (one <div> per line)
+function editorHtml(text) {
+  if (!String(text || '')) return '';
+  return String(text).split('\n').map(l => `<div>${rich(l) || '<br>'}</div>`).join('');
+}
+
+// editor content -> stored text
+const BLOCKS = new Set(['DIV', 'P', 'LI', 'UL', 'OL', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE']);
+function readEditor(root) {
+  let out = '';
+  const ent = t => t.replace(/\u00a0/g, ' ').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const walk = (node, fmt) => {
+    for (const n of node.childNodes) {
+      if (n.nodeType === 3) {
+        const t = ent(n.nodeValue);
+        if (!t) continue;
+        const on = ['b', 'i', 'u'].filter(k => fmt[k]);
+        out += on.map(k => `<${k}>`).join('') + t + on.reverse().map(k => `</${k}>`).join('');
+      } else if (n.nodeType === 1) {
+        if (n.nodeName === 'BR') {
+          // a browser's placeholder <br> at the end of a line is not a new line
+          if (!(n === n.parentNode.lastChild && (n.parentNode === root || BLOCKS.has(n.parentNode.nodeName)))) out += '\n';
+          continue;
+        }
+        const f = { ...fmt }, st = n.style || {};
+        if (/^(B|STRONG)$/.test(n.nodeName) || st.fontWeight === 'bold' || +st.fontWeight >= 600) f.b = true;
+        if (/^(I|EM)$/.test(n.nodeName) || st.fontStyle === 'italic') f.i = true;
+        if (n.nodeName === 'U' || /underline/.test(st.textDecoration || st.textDecorationLine || '')) f.u = true;
+        const block = BLOCKS.has(n.nodeName);
+        if (block && out && !out.endsWith('\n')) out += '\n';
+        walk(n, f);
+        if (block && n.nextSibling && !out.endsWith('\n')) out += '\n';
+      }
+    }
+  };
+  walk(root, {});
+  let prev;
+  do { prev = out; out = out.replace(/<\/([biu])><\1>/g, ''); } while (out !== prev);
+  return out.replace(/\n+$/, '');
+}
+
 // Description: lines starting with "-" or "•" become bullet points
 function formatDesc(text) {
   const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
@@ -75,8 +134,8 @@ function formatDesc(text) {
   let html = '', inList = false;
   for (const l of lines) {
     const m = l.match(/^[-•*–]\s*(.*)$/);
-    if (m) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${esc(m[1])}</li>`; }
-    else { if (inList) { html += '</ul>'; inList = false; } html += `<p>${esc(l)}</p>`; }
+    if (m) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${rich(m[1])}</li>`; }
+    else { if (inList) { html += '</ul>'; inList = false; } html += `<p>${rich(l)}</p>`; }
   }
   if (inList) html += '</ul>';
   return `<div class="desc">${html}</div>`;
@@ -101,7 +160,7 @@ function renderLists() {
             <input type="text" data-item="${name}.${i}.${f.key}" value="${esc(item[f.key])}" placeholder="${esc(f.ph || '')}"></div>`).join('')}
         </div>
         ${def.fields.filter(f => f.area).map(f => `<div class="field"><label>${f.label}</label>
-          <textarea rows="3" data-item="${name}.${i}.${f.key}" placeholder="${esc(f.ph || '')}">${esc(item[f.key])}</textarea></div>`).join('')}
+          <div class="rt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(f.label)}" data-item="${name}.${i}.${f.key}" data-ph="${esc(f.ph || '')}">${editorHtml(item[f.key])}</div></div>`).join('')}
       </div>`).join('');
   }
 }
@@ -109,7 +168,8 @@ function renderLists() {
 function fillForm() {
   $$('[data-bind]').forEach(el => {
     const v = getPath(state, el.dataset.bind);
-    if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+    if (el.classList.contains('rt')) el.innerHTML = editorHtml(v);
+    else if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
   });
   renderLists();
 }
@@ -117,10 +177,15 @@ function fillForm() {
 const form = $('#cv-form');
 form.addEventListener('input', e => {
   const el = e.target;
-  if (el.dataset.bind) setPath(state, el.dataset.bind, el.type === 'checkbox' ? el.checked : el.value);
+  let value = el.type === 'checkbox' ? el.checked : el.value;
+  if (el.classList.contains('rt')) {
+    if (el.textContent === '' && el.children.length <= 1) el.innerHTML = ''; // shows the placeholder again
+    value = readEditor(el);
+  }
+  if (el.dataset.bind) setPath(state, el.dataset.bind, value);
   else if (el.dataset.item) {
     const [list, i, key] = el.dataset.item.split('.');
-    state[list][+i][key] = el.value;
+    state[list][+i][key] = value;
   } else return;
   changed();
 });
@@ -135,6 +200,61 @@ form.addEventListener('click', e => {
     [arr[i], arr[j]] = [arr[j], arr[i]];
     renderLists(); changed();
   }
+});
+
+// ---------- formatting bar: B / I / U over the field being edited ----------
+const FORMATS = [['bold', 'B', 'Bold (Ctrl+B)'], ['italic', 'I', 'Italic (Ctrl+I)'], ['underline', 'U', 'Underline (Ctrl+U)']];
+const bar = document.createElement('div');
+bar.className = 'rt-bar';
+bar.hidden = true;
+bar.setAttribute('role', 'toolbar');
+bar.setAttribute('aria-label', 'Text formatting');
+bar.innerHTML = FORMATS.map(([cmd, label, title]) =>
+  `<button type="button" data-cmd="${cmd}" class="rt-${cmd}" title="${title}" aria-label="${title}" aria-pressed="false">${label}</button>`).join('');
+form.appendChild(bar);
+let editing = null;
+function placeBar() {
+  if (!editing) return;
+  const f = form.getBoundingClientRect(), r = editing.getBoundingClientRect();
+  bar.style.top = `${r.top - f.top - bar.offsetHeight - 4}px`;
+  bar.style.left = `${r.right - f.left - bar.offsetWidth}px`;
+}
+function markBar() {
+  if (!editing) return;
+  bar.querySelectorAll('[data-cmd]').forEach(b => {
+    let on = false;
+    try { on = document.queryCommandState(b.dataset.cmd); } catch { /* ignore */ }
+    b.setAttribute('aria-pressed', on);
+  });
+}
+form.addEventListener('focusin', e => {
+  if (!e.target.classList?.contains('rt')) return;
+  editing = e.target;
+  bar.hidden = false;
+  placeBar(); markBar();
+});
+form.addEventListener('focusout', e => {
+  if (e.target === editing) { editing = null; bar.hidden = true; }
+});
+bar.addEventListener('mousedown', e => e.preventDefault()); // keep the text selected
+bar.addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd]');
+  if (!b || !editing) return;
+  document.execCommand('styleWithCSS', false, false);
+  document.execCommand(b.dataset.cmd);
+  markBar();
+});
+document.addEventListener('selectionchange', markBar);
+// pasted text comes in plain, without fonts and colours from elsewhere
+form.addEventListener('paste', e => {
+  if (!e.target.closest?.('.rt')) return;
+  e.preventDefault();
+  document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+form.addEventListener('keydown', e => {
+  if (!e.target.classList?.contains('rt') || !(e.ctrlKey || e.metaKey)) return;
+  const cmd = { b: 'bold', i: 'italic', u: 'underline' }[e.key.toLowerCase()];
+  if (cmd) { e.preventDefault(); document.execCommand(cmd); markBar(); }
 });
 
 // photo: scale down to 400 px so it fits in browser storage
@@ -173,7 +293,7 @@ function sections(d = state) {
   const eduHtml = edu.map(x => `<div class="item"><div class="item-head"><div><span class="item-title">${esc(x.school)}</span></div><div class="dates">${dates(x.from, x.to)}</div></div>${x.field ? `<div class="item-sub">${esc(x.field)}</div>` : ''}${formatDesc(x.desc)}</div>`).join('');
   const langHtml = langs.map(l => `<div class="lang"><span>${esc(l.name)}</span><span class="muted-line">${esc(l.level)}</span></div>`).join('');
   const skillHtml = skills.length ? `<div class="tags">${skills.map(s => `<span class="tag">${esc(s)}</span>`).join('')}</div>` : '';
-  const courseHtml = courses.map(c => `<div class="item" style="margin-bottom:4px">${esc(c)}</div>`).join('');
+  const courseHtml = courses.map(c => `<div class="item" style="margin-bottom:4px">${rich(c)}</div>`).join('');
   const other = [d.driving && 'Full driving licence'].filter(Boolean);
   return { d, p, exp, edu, langs, skills, courses, contacts, photo, name, expHtml, eduHtml, langHtml, skillHtml, courseHtml, other };
 }
@@ -188,13 +308,13 @@ function tplModern(s) {
       ${sec('Skills', s.skillHtml)}
       ${sec('Languages', s.langHtml)}
       ${sec('Courses & certificates', s.courseHtml)}
-      ${sec('Interests', s.d.interests ? `<div>${esc(s.d.interests)}</div>` : '')}
+      ${sec('Interests', s.d.interests ? `<div>${richBlock(s.d.interests)}</div>` : '')}
       ${sec('Other', s.other.map(esc).join('<br>'))}
     </aside>
     <section class="main">
       <h1>${s.name}</h1>
       ${s.p.title ? `<div class="cv-title">${esc(s.p.title)}</div>` : ''}
-      ${sec('About me', s.d.summary ? `<div>${esc(s.d.summary)}</div>` : '')}
+      ${sec('About me', s.d.summary ? `<div>${richBlock(s.d.summary)}</div>` : '')}
       ${sec('Work experience', s.expHtml)}
       ${sec('Education', s.eduHtml)}
     </section>
@@ -209,12 +329,12 @@ function tplClassic(s) {
       ${s.p.title ? `<div class="cv-title">${esc(s.p.title)}</div>` : ''}
       ${s.contacts.length ? `<div class="contact-line">${s.contacts.join(' &nbsp;·&nbsp; ')}</div>` : ''}
     </header>
-    ${sec('Profile', s.d.summary ? `<div>${esc(s.d.summary)}</div>` : '')}
+    ${sec('Profile', s.d.summary ? `<div>${richBlock(s.d.summary)}</div>` : '')}
     ${sec('Work experience', s.expHtml)}
     ${sec('Education', s.eduHtml)}
     <div class="two">
       <div>${sec('Skills', s.skillHtml)}${sec('Courses & certificates', s.courseHtml)}</div>
-      <div>${sec('Languages', s.langHtml)}${sec('Interests', s.d.interests ? `<div>${esc(s.d.interests)}</div>` : '')}${sec('Other', s.other.map(esc).join('<br>'))}</div>
+      <div>${sec('Languages', s.langHtml)}${sec('Interests', s.d.interests ? `<div>${richBlock(s.d.interests)}</div>` : '')}${sec('Other', s.other.map(esc).join('<br>'))}</div>
     </div>
   </div>`;
 }
@@ -233,19 +353,19 @@ function tplMinimal(s) {
       ${s.photo}
     </header>
     <hr>
-    ${sec('About me', s.d.summary ? `<div>${esc(s.d.summary)}</div>` : '')}
+    ${sec('About me', s.d.summary ? `<div>${richBlock(s.d.summary)}</div>` : '')}
     ${sec('Experience', grid(s.exp, x => `<div class="grid-item"><div class="dates">${dates(x.from, x.to)}</div><div><span class="item-title">${esc(x.role)}</span>${x.company ? ` <span class="item-sub">· ${esc(x.company)}</span>` : ''}${formatDesc(x.desc)}</div></div>`))}
     ${sec('Education', grid(s.edu, x => `<div class="grid-item"><div class="dates">${dates(x.from, x.to)}</div><div><span class="item-title">${esc(x.school)}</span>${x.field ? `<div class="item-sub">${esc(x.field)}</div>` : ''}${formatDesc(x.desc)}</div></div>`))}
     ${s.skills.length ? `<div class="grid-item" style="margin-top:20px"><h2 style="margin:0">Skills</h2><div>${s.skillHtml}</div></div>` : ''}
     ${s.langs.length ? `<div class="grid-item"><h2 style="margin:0">Languages</h2><div>${s.langHtml}</div></div>` : ''}
     ${s.courses.length ? `<div class="grid-item"><h2 style="margin:0">Courses</h2><div>${s.courseHtml}</div></div>` : ''}
-    ${s.d.interests ? `<div class="grid-item"><h2 style="margin:0">Interests</h2><div>${esc(s.d.interests)}</div></div>` : ''}
+    ${s.d.interests ? `<div class="grid-item"><h2 style="margin:0">Interests</h2><div>${richBlock(s.d.interests)}</div></div>` : ''}
     ${s.other.length ? `<div class="grid-item"><h2 style="margin:0">Other</h2><div>${s.other.map(esc).join('<br>')}</div></div>` : ''}
   </div>`;
 }
 
 // shared little pieces for the newer templates
-const txt = v => v ? `<div>${esc(v)}</div>` : '';
+const txt = v => v ? `<div>${richBlock(v)}</div>` : '';
 const otherHtml = s => s.other.map(esc).join('<br>');
 const titleHtml = s => s.p.title ? `<div class="cv-title">${esc(s.p.title)}</div>` : '';
 const initials = s => String(s.p.name || '').trim().split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
@@ -304,7 +424,7 @@ function tplElegant(s) {
       ${titleHtml(s)}
       ${s.contacts.length ? `<div class="contact-line">${s.contacts.join(' &nbsp;◆&nbsp; ')}</div>` : ''}
     </header>
-    ${h('Profile', s.d.summary ? `<div class="center">${esc(s.d.summary)}</div>` : '')}
+    ${h('Profile', s.d.summary ? `<div class="center">${richBlock(s.d.summary)}</div>` : '')}
     ${h('Experience', s.expHtml)}
     ${h('Education', s.eduHtml)}
     ${h('Skills', s.skills.length ? `<div class="center">${s.skills.map(esc).join(' · ')}</div>` : '')}
@@ -312,7 +432,7 @@ function tplElegant(s) {
       <div>${h('Languages', s.langHtml)}</div>
       <div>${h('Courses', s.courseHtml)}</div>
     </div>
-    ${h('Interests', s.d.interests ? `<div class="center">${esc(s.d.interests)}</div>` : '')}
+    ${h('Interests', s.d.interests ? `<div class="center">${richBlock(s.d.interests)}</div>` : '')}
     ${h('Other', s.other.length ? `<div class="center">${otherHtml(s)}</div>` : '')}
   </div>`;
 }
@@ -322,7 +442,7 @@ function tplCreative(s) {
     <header>
       <div class="avatar">${s.photo || `<span>${esc(initials(s))}</span>`}</div>
       <div><h1>${s.name}</h1>${titleHtml(s)}
-      ${s.d.summary ? `<div class="summary">${esc(s.d.summary)}</div>` : ''}</div>
+      ${s.d.summary ? `<div class="summary">${richBlock(s.d.summary)}</div>` : ''}</div>
     </header>
     <div class="body">
       <section class="main">
@@ -343,7 +463,7 @@ function tplCompact(s) {
       <div><h1>${s.name}</h1>${titleHtml(s)}</div>
       ${s.contacts.length ? `<ul class="contact">${s.contacts.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
     </header>
-    ${s.d.summary ? `<div class="summary">${esc(s.d.summary)}</div>` : ''}
+    ${s.d.summary ? `<div class="summary">${richBlock(s.d.summary)}</div>` : ''}
     <div class="cols">
       <section>${sec('Experience', s.expHtml)}</section>
       <section>${sec('Education', s.eduHtml)}${sideBlocks(s)}</section>
@@ -385,7 +505,59 @@ function renderPreview() {
   markPicker();
   paper.firstElementChild.style.setProperty('--accent', state.color);
   fitPaper();
+  applyScale();
 }
+
+// ---------- size: everything on the page grows or shrinks together ----------
+const scaleInput = $('#cv-scale');
+const clampScale = v => Math.min(1.4, Math.max(0.7, +v || 1));
+function applyScale() {
+  const cv = paper.firstElementChild;
+  if (!cv) return;
+  const k = clampScale(state.scale);
+  // zoom the content but keep it exactly one A4 page wide
+  cv.style.zoom = k;
+  cv.style.width = `${210 / k}mm`;
+  cv.style.minHeight = `${297 / k}mm`;
+  scaleInput.value = Math.round(k * 100);
+  $('#cv-scale-val').textContent = `${Math.round(k * 100)} %`;
+  showFill();
+}
+// how much of one page the content uses (1 = exactly one page)
+function pageFill() {
+  const cv = paper.firstElementChild;
+  const keep = cv.style.minHeight;
+  cv.style.minHeight = '0';
+  const h = cv.getBoundingClientRect().height;
+  cv.style.minHeight = keep;
+  const page = paper.getBoundingClientRect().width * 297 / 210;
+  return page ? h / page : 0;
+}
+function showFill() {
+  const el = $('#cv-fill');
+  if (!paper.offsetWidth) { el.textContent = ''; return; }
+  const f = pageFill();
+  const pages = Math.ceil(f - 0.003);
+  el.textContent = pages > 1 ? `Runs onto page ${pages}` : `Page ${Math.round(f * 100)} % full`;
+  el.classList.toggle('over', pages > 1);
+}
+scaleInput.addEventListener('input', () => {
+  state.scale = clampScale(scaleInput.value / 100);
+  applyScale();
+  save();
+});
+// largest size that still fits on one page
+$('#cv-fit').addEventListener('click', () => {
+  if (!paper.offsetWidth) return;
+  let lo = 0.7, hi = 1.4;
+  const fits = k => { state.scale = k; applyScale(); return pageFill() <= 0.97; };
+  if (fits(hi)) { save(); return; }
+  if (!fits(lo)) { save(); return; }
+  for (let n = 0; n < 9; n++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  state.scale = Math.floor(lo * 100) / 100;
+  applyScale();
+  save();
+});
 
 // Scale the A4 preview to fit the column
 function fitPaper() {
@@ -394,12 +566,15 @@ function fitPaper() {
   const full = 210 * 96 / 25.4; // 210 mm in px
   scaler.style.zoom = Math.min(1, avail / full);
 }
-window.addEventListener('resize', fitPaper);
+window.addEventListener('resize', () => { fitPaper(); showFill(); });
 
 // ---------- saving ----------
 let saveTimer;
 function changed() {
   renderPreview();
+  save();
+}
+function save() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     const ok = store.set('cv', state);
@@ -476,7 +651,7 @@ function scaleThumbs() {
 function showEditor(on) {
   $('#cv-gallery').hidden = on;
   $('#cv-app').hidden = !on;
-  if (on) fitPaper(); else { scaleThumbs(); markPicker(); }
+  if (on) { fitPaper(); showFill(); } else { scaleThumbs(); markPicker(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function markPicker() {

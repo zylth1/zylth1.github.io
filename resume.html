@@ -20,7 +20,7 @@
   <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
   <link rel="stylesheet" href="assets/doc.css?v=10">
 </head>
 <body>
@@ -76,7 +76,7 @@
         </div>
 
         <div class="section-title"><h3>Summary</h3></div>
-        <div class="field"><textarea data-bind="summary" rows="4" placeholder="2–4 sentences about what you're good at and the job you're looking for."></textarea></div>
+        <div class="field"><div class="rt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Summary" data-bind="summary" data-ph="2–4 sentences about what you're good at and the job you're looking for."></div></div>
 
         <div class="section-title"><h3>Work experience</h3><button class="btn btn-secondary btn-sm" data-add="experience">+ Add</button></div>
         <div data-list="experience"></div>
@@ -91,10 +91,10 @@
         <div class="field"><textarea data-bind="skills" rows="3" placeholder="One skill per line, or separate them with commas"></textarea></div>
 
         <div class="section-title"><h3>Courses and certificates</h3></div>
-        <div class="field"><textarea data-bind="courses" rows="3" placeholder="One per line"></textarea></div>
+        <div class="field"><div class="rt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Courses and certificates" data-bind="courses" data-ph="One per line"></div></div>
 
         <div class="section-title"><h3>Interests</h3></div>
-        <div class="field"><textarea data-bind="interests" rows="2"></textarea></div>
+        <div class="field"><div class="rt rt-short" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Interests" data-bind="interests" data-ph="e.g. Running, photography"></div></div>
 
         <div class="section-title"><h3>Other</h3></div>
         <div class="field"><label class="check"><input type="checkbox" data-bind="driving"> Full driving licence</label></div>
@@ -109,6 +109,13 @@
           <button class="btn btn-danger" id="cv-reset">Clear all</button>
         </div>
         <p class="hint" id="cv-saved"></p>
+        <div class="cv-size" id="cv-size">
+          <label for="cv-scale">Size</label>
+          <input type="range" id="cv-scale" min="70" max="140" step="1" value="100" aria-describedby="cv-fill">
+          <output id="cv-scale-val" for="cv-scale">100 %</output>
+          <span class="cv-fill" id="cv-fill"></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="cv-fit" title="Make the resume exactly fill one page">Fit to one page</button>
+        </div>
         <div class="paper-wrap" id="paper-wrap">
           <div class="paper-scale" id="paper-scale"><div class="paper" id="paper"></div></div>
         </div>
@@ -128,6 +135,6 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script type="module" src="assets/js/cv.js?v=13"></script>
+  <script type="module" src="assets/js/cv.js?v=14"></script>
 </body>
 </html>
