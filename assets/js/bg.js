@@ -1,7 +1,7 @@
 // ===== Background remover (the AI model runs in the browser) =====
 // The @imgly/background-removal library is licensed under AGPL-3.0, so this
 // site's source code must stay public (a public GitHub repository does that).
-import { $, downloadBlob, baseName, setStatus, setProgress, makeDropzone, canvasToBlob } from './common.js?v=10';
+import { $, downloadBlob, baseName, setStatus, setProgress, makeDropzone, canvasToBlob } from './common.js?v=11';
 import { editCutout } from './brush.js?v=3';
 import { removeBackgroundBest } from './birefnet.js?v=1';
 

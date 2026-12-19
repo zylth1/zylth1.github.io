@@ -1,5 +1,5 @@
 // ===== PDF tools =====
-import { $, esc, formatBytes, downloadBlob, downloadMany, baseName, setStatus, setProgress, makeDropzone, setupTabs, canvasToBlob, plural } from './common.js?v=10';
+import { $, esc, formatBytes, downloadBlob, downloadMany, baseName, setStatus, setProgress, makeDropzone, setupTabs, canvasToBlob, plural } from './common.js?v=11';
 
 const PDFLIB_URL = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm';
 const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs';

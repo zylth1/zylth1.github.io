@@ -121,6 +121,29 @@ function applyTheme(theme) {
     btn.setAttribute('aria-label', label);
   }
 }
+// Animated switch: a circle of the new theme grows out of the toggle button.
+// Browsers without View Transitions get a short colour cross-fade instead.
+function switchTheme(theme, origin) {
+  const root = document.documentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { applyTheme(theme); return; }
+  if (!document.startViewTransition) {
+    root.classList.add('theme-fade');
+    applyTheme(theme);
+    setTimeout(() => root.classList.remove('theme-fade'), 500);
+    return;
+  }
+  const r = origin.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add('theme-vt');
+  const t = document.startViewTransition(() => applyTheme(theme));
+  t.ready.then(() => root.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+    { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }
+  )).catch(() => {});
+  t.finished.finally(() => root.classList.remove('theme-vt'));
+}
+
 systemDark.addEventListener('change', e => {
   let saved = null;
   try { saved = localStorage.getItem(THEME_KEY); } catch { /* ignore */ }
@@ -153,10 +176,10 @@ function renderHeader() {
     nav.classList.toggle('open');
     btn.setAttribute('aria-expanded', nav.classList.contains('open'));
   });
-  el.querySelector('.theme-toggle').addEventListener('click', () => {
+  el.querySelector('.theme-toggle').addEventListener('click', e => {
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
-    applyTheme(next);
+    switchTheme(next, e.currentTarget);
   });
   applyTheme(currentTheme());
 }
