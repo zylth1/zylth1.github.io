@@ -1,5 +1,5 @@
 // ===== Image tools =====
-import { $, esc, formatBytes, downloadBlob, downloadMany, baseName, setStatus, setProgress, makeDropzone, loadScript, canvasToBlob, plural } from './common.js?v=12';
+import { $, esc, formatBytes, downloadBlob, downloadMany, baseName, setStatus, setProgress, makeDropzone, loadScript, canvasToBlob, plural } from './common.js?v=13';
 
 const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };

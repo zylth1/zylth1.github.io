@@ -7,7 +7,8 @@
 //   banner: Banner 728x90 (top of the page on computers)
 //   mobile: Banner 320x50 (top of the page on phones)
 //   native: Native Banner (bottom of the page)
-// While all three are empty, no ads load and no consent bar shows.
+// While all three are empty, no ads load, the ad places stay hidden
+// and no consent bar shows.
 // ---------------------------------------------------------------
 export const ADSTERRA = {
   banner: ``,
@@ -344,10 +345,7 @@ function showConsentBar() {
 
 function setupAds() {
   const slots = document.querySelectorAll('.ad-slot');
-  if (!adsConfigured()) {
-    slots.forEach(s => { s.classList.add('placeholder'); s.textContent = 'Advertisement'; });
-    return;
-  }
+  if (!adsConfigured()) { hideAdSlots(); return; } // no ads yet: show nothing
   document.querySelectorAll('[data-cookie-settings]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showConsentBar(); }));
   const consent = adsConsent();
   if (consent === 'yes') loadAds();
