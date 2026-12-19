@@ -512,7 +512,6 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .consent-actions { display: flex; gap: 8px; margin-left: auto; }
 
 /* Resume: rich text fields and formatting bar */
-#cv-form { position: relative; }
 .rt {
   width: 100%; min-height: 80px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-size: .95rem;
   background: var(--field); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; cursor: text;
@@ -522,7 +521,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .rt:focus { outline: 3px solid var(--primary-soft); border-color: var(--primary); }
 .rt:empty::before { content: attr(data-ph); color: var(--muted); opacity: .7; pointer-events: none; }
 .rt-bar {
-  position: absolute; z-index: 5; display: flex; gap: 2px; padding: 3px; border-radius: 9px;
+  position: fixed; z-index: 60; display: flex; gap: 2px; padding: 3px; border-radius: 9px;
   background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 6px 18px -8px rgba(0,0,0,.35);
 }
 .rt-bar button {
@@ -545,3 +544,14 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .cv-size output { min-width: 3.6em; font-variant-numeric: tabular-nums; }
 .cv-fill { color: var(--muted); font-size: .85rem; min-width: 9.5em; }
 .cv-fill.over { color: #c2410c; font-weight: 600; }
+
+/* Resume: text on the page can be edited directly */
+#paper [data-edit] { outline: none; border-radius: 2px; cursor: text; }
+#paper [data-kind="rich"], #paper [data-kind="lines"] { display: block; }
+#paper [data-edit]:hover { outline: 1px dashed color-mix(in srgb, currentColor 35%, transparent); outline-offset: 2px; }
+#paper [data-edit]:focus { outline: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); outline-offset: 2px; }
+
+/* Resume: the form scrolls on its own, the page preview stays in view */
+@media (min-width: 981px) {
+  #cv-form { position: sticky; top: 80px; max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
