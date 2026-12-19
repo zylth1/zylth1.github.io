@@ -21,7 +21,7 @@
   <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=13">
+  <link rel="stylesheet" href="assets/style.css?v=14">
 </head>
 <body>
   <header id="site-header"></header>
@@ -61,13 +61,14 @@
         <p>We currently don't measure visits. If we start, we will use a privacy-friendly tool without cookies and update this page.</p>
       </div>
 
-      <div data-if="ads" hidden>
+      <div data-if="ads" hidden id="ads">
         <h2>6. Advertising and cookies</h2>
-        <p>The site is free because it shows ads from <strong>Google AdSense</strong> (Google Ireland Ltd.). Google and its partners may use cookies and similar technologies to show ads, measure them and, with your consent, personalise them based on your visits to this and other websites. When you first visit from the EU, EEA, UK or Switzerland, a consent message from Google asks for your choice. You can change it at any time through the "Privacy and cookie settings" link that Google shows on the page, and turn off personalised ads in <a href="https://adssettings.google.com" rel="noopener" target="_blank">Google Ad Settings</a>. Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">How Google uses information from sites that use its services</a>.</p>
+        <p>The site is free because it shows ads from <strong>Adsterra</strong> (Adsterra Media Group / AdSterra Ltd.). Ads load only after you click <em>Accept</em> in the cookie bar. If you decline, no ads and no advertising cookies are loaded. When ads are on, Adsterra and its partners may use cookies and similar technologies, and process your IP address, browser and device type, to deliver ads, count views and clicks, limit how often you see the same ad and prevent fraud. The legal basis is your consent (Art. 6(1)(a) GDPR). You can withdraw it at any time through the <a href="#" data-cookie-settings>Cookie settings</a> link in the footer. See the <a href="https://adsterra.com/privacy-policy/" rel="noopener" target="_blank">Adsterra privacy policy</a>.</p>
+        <p>Ads are provided by a third party. We do not choose individual ads, and clicking one takes you to a site we do not control.</p>
       </div>
       <div data-if="ads:off">
         <h2>6. Advertising and cookies</h2>
-        <p>The site currently shows no ads and sets no cookies. If we add advertising (Google AdSense), we will ask for your consent before any non-essential cookies are used and update this page first.</p>
+        <p>The site currently shows no ads and sets no cookies. If we add advertising, we will ask for your consent before any non-essential cookies are used and update this page first.</p>
       </div>
 
       <h2>7. Transfers outside the EU</h2>
@@ -84,6 +85,6 @@
     </div>
   </main>
   <footer id="site-footer"></footer>
-  <script type="module" src="assets/js/common.js?v=11"></script>
+  <script type="module" src="assets/js/common.js?v=12"></script>
 </body>
 </html>

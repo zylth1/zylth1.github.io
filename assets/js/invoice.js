@@ -1,5 +1,5 @@
 // ===== Invoice generator with a payment QR code =====
-import { $, $$, esc, store, printElement, downloadBlob, readAsDataURL, plural } from './common.js?v=11';
+import { $, $$, esc, store, printElement, downloadBlob, readAsDataURL, plural } from './common.js?v=12';
 import { drawQr, toIban, spayd, epc } from './qrlib.js?v=10';
 
 const L = () => (inv?.lang === 'cs' ? 'cs-CZ' : 'en-GB');

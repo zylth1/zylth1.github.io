@@ -1,15 +1,19 @@
 // ===== Ivy Tools – shared code for every page =====
 
 // ---------------------------------------------------------------
-// ADVERTISING (Google AdSense)
-// Once Google AdSense approves the site, put your publisher ID here,
-// e.g. 'ca-pub-1234567890123456'. While it is empty, the pages only
-// show dotted placeholder boxes where the ads will go.
+// ADVERTISING (Adsterra)
+// In Adsterra: Websites -> your site -> Get code. Paste each code
+// between the backticks below, exactly as Adsterra shows it.
+//   banner: Banner 728x90 (top of the page on computers)
+//   mobile: Banner 320x50 (top of the page on phones)
+//   native: Native Banner (bottom of the page)
+// While all three are empty, no ads load and no consent bar shows.
 // ---------------------------------------------------------------
-export const ADSENSE_CLIENT = '';
-// Optional: ad unit IDs from AdSense (data-ad-slot).
-// Leave them empty to let Auto ads place the ads.
-export const AD_SLOTS = { top: '', bottom: '', side: '' };
+export const ADSTERRA = {
+  banner: ``,
+  mobile: ``,
+  native: ``,
+};
 
 // ---------------------------------------------------------------
 // VISITOR STATISTICS (Cloudflare Web Analytics, no cookies)
@@ -192,7 +196,7 @@ function renderFooter() {
     <div class="container">
       <div>© ${new Date().getFullYear()} ${SITE_NAME} · Every tool is free. Your files never leave your device.</div>
       <div><a href="guides.html">Guides</a> · <a href="cs.html" hreflang="cs" lang="cs">Česky</a></div>
-      <div><a href="privacy.html">Privacy &amp; cookies</a> · <a href="terms.html">Terms of use</a> · <a href="terms.html#licenses">Open-source licenses</a>${OPERATOR.email ? ` · <a href="mailto:${esc(OPERATOR.email)}">Contact</a>` : ''}</div>
+      <div><a href="privacy.html">Privacy &amp; cookies</a> · <a href="terms.html">Terms of use</a> · <a href="terms.html#licenses">Open-source licenses</a>${adsConfigured() ? ' · <a href="#" data-cookie-settings>Cookie settings</a>' : ''}${OPERATOR.email ? ` · <a href="mailto:${esc(OPERATOR.email)}">Contact</a>` : ''}</div>
     </div>`;
 }
 
@@ -214,7 +218,7 @@ function fillLegal() {
     el.innerHTML = OPERATOR.email ? `<a href="mailto:${esc(OPERATOR.email)}">${esc(OPERATOR.email)}</a>` : missing;
   });
   document.querySelectorAll('[data-op="country"]').forEach(el => { el.textContent = OPERATOR.country; });
-  const on = { ads: !!ADSENSE_CLIENT, analytics: !!CF_ANALYTICS_TOKEN };
+  const on = { ads: adsConfigured(), analytics: !!CF_ANALYTICS_TOKEN };
   document.querySelectorAll('[data-if]').forEach(el => {
     const [key, want] = el.dataset.if.split(':');
     el.hidden = on[key] !== (want !== 'off');
@@ -256,25 +260,101 @@ function setupMotion() {
     .forEach(el => { el.style.opacity = '0'; seen.observe(el); });
 }
 
-// ---------- Ads ----------
+// ---------- Ads (Adsterra) and consent ----------
+const CONSENT_KEY = 'ivy:ads-consent';
+const adsConfigured = () => Object.values(ADSTERRA).some(c => c.trim());
+function adsConsent() { try { return localStorage.getItem(CONSENT_KEY); } catch { return null; } }
+
+// A banner code sets window.atOptions and may use document.write, so each
+// banner runs in its own frame sized from its atOptions.
+function bannerFrame(code) {
+  const w = +(code.match(/['"]?width['"]?\s*:\s*(\d+)/) || [])[1] || 728;
+  const h = +(code.match(/['"]?height['"]?\s*:\s*(\d+)/) || [])[1] || 90;
+  const f = document.createElement('iframe');
+  f.width = w; f.height = h;
+  f.title = 'Advertisement';
+  f.loading = 'lazy';
+  f.scrolling = 'no';
+  f.className = 'ad-frame';
+  f.srcdoc = `<!doctype html><html><head><base target="_blank"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>${code}</body></html>`;
+  return f;
+}
+
+// A native banner writes into its own <div id="container-…">, so it runs on the page itself
+function insertCode(slot, code) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = code.trim();
+  tpl.content.childNodes.forEach(node => {
+    if (node.nodeName === 'SCRIPT') {
+      const s = document.createElement('script');
+      [...node.attributes].forEach(a => s.setAttribute(a.name, a.value));
+      s.textContent = node.textContent;
+      slot.appendChild(s);
+    } else slot.appendChild(node.cloneNode(true));
+  });
+}
+
+function loadAds() {
+  const narrow = matchMedia('(max-width: 760px)').matches;
+  document.querySelectorAll('.ad-slot').forEach(slot => {
+    slot.classList.remove('placeholder');
+    slot.textContent = '';
+    slot.hidden = false;
+    const where = slot.dataset.slot || 'top';
+    if (where === 'bottom' && ADSTERRA.native.trim()) {
+      slot.classList.add('ad-native');
+      insertCode(slot, ADSTERRA.native);
+    } else {
+      const code = (narrow && ADSTERRA.mobile.trim()) || ADSTERRA.banner.trim() || ADSTERRA.mobile.trim();
+      if (!code || (narrow && code === ADSTERRA.banner.trim() && !ADSTERRA.mobile.trim())) { slot.hidden = true; return; }
+      slot.appendChild(bannerFrame(code));
+    }
+  });
+}
+
+function hideAdSlots() {
+  document.querySelectorAll('.ad-slot').forEach(s => { s.hidden = true; s.textContent = ''; });
+}
+
+function showConsentBar() {
+  document.querySelector('.consent-bar')?.remove();
+  const bar = document.createElement('div');
+  bar.className = 'consent-bar';
+  bar.setAttribute('role', 'dialog');
+  bar.setAttribute('aria-label', 'Cookie consent');
+  bar.innerHTML = `<p>${SITE_NAME} is free thanks to ads. Our ad partner (Adsterra) may use cookies to show and count them.
+    <a href="privacy.html#ads">Learn more</a></p>
+    <div class="consent-actions">
+      <button type="button" class="btn btn-secondary btn-sm" data-consent="no">Decline</button>
+      <button type="button" class="btn btn-sm" data-consent="yes">Accept</button>
+    </div>`;
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-consent]');
+    if (!b) return;
+    const choice = b.dataset.consent;
+    const before = adsConsent();
+    try { localStorage.setItem(CONSENT_KEY, choice); } catch { /* ignore */ }
+    bar.remove();
+    if (choice === 'yes' && before !== 'yes') loadAds();
+    else if (choice === 'no' && before === 'yes') location.reload(); // unload ad scripts already running
+    else if (choice === 'no') hideAdSlots();
+  });
+  document.body.appendChild(bar);
+}
+
 function setupAds() {
   const slots = document.querySelectorAll('.ad-slot');
-  if (!ADSENSE_CLIENT) {
+  if (!adsConfigured()) {
     slots.forEach(s => { s.classList.add('placeholder'); s.textContent = 'Advertisement'; });
     return;
   }
-  const s = document.createElement('script');
-  s.async = true;
-  s.crossOrigin = 'anonymous';
-  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
-  document.head.appendChild(s);
-  slots.forEach(slot => {
-    const id = AD_SLOTS[slot.dataset.slot || 'top'];
-    if (!id) return; // without a unit ID, Auto ads decide where ads go
-    slot.innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${ADSENSE_CLIENT}"
-      data-ad-slot="${id}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-    (window.adsbygoogle = window.adsbygoogle || []).push({});
-  });
+  document.querySelectorAll('[data-cookie-settings]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showConsentBar(); }));
+  const consent = adsConsent();
+  if (consent === 'yes') loadAds();
+  else {
+    hideAdSlots();
+    if (consent !== 'no') showConsentBar();
+  }
 }
 
 // ---------- Helpers ----------

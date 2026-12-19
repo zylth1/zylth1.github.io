@@ -250,6 +250,9 @@ input[type=file]::file-selector-button { font: inherit; border: 1px solid var(--
 
 /* ---- Ad slots ---- */
 .ad-slot { margin: 26px auto; text-align: center; min-height: 0; position: relative; z-index: 1; }
+.ad-slot[hidden] { display: none; }
+.ad-frame { display: block; margin: 0 auto; border: 0; max-width: 100%; }
+.ad-native { max-width: 1100px; }
 .ad-slot.placeholder {
   min-height: 90px; border: 1px dotted var(--line-strong); border-radius: 14px; color: var(--muted); font-size: .78rem;
   letter-spacing: .1em; text-transform: uppercase; display: grid; place-items: center;
@@ -502,3 +505,8 @@ html.theme-vt::view-transition-new(root) { z-index: 2; }
 html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
   transition: background-color .45s ease, color .45s ease, border-color .45s ease, fill .45s ease, stroke .45s ease, box-shadow .45s ease !important;
 }
+
+/* Cookie consent bar */
+.consent-bar { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 900; max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px 18px; background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 12px 40px -12px rgba(0,0,0,.45); animation: rise .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+.consent-bar p { flex: 1 1 320px; margin: 0; font-size: .92rem; }
+.consent-actions { display: flex; gap: 8px; margin-left: auto; }
