@@ -1,5 +1,5 @@
 // ===== Video editor: trim, cut and delete parts, export to MP4 – all in the browser =====
-import { $, downloadBlob, baseName, setStatus, setProgress, makeDropzone } from './common.js?v=13';
+import { $, downloadBlob, baseName, setStatus, setProgress, makeDropzone } from './common.js?v=14';
 
 // Loaded only when exporting, so the editor itself stays tiny.
 const LIB = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/+esm';

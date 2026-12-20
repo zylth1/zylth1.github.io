@@ -45,6 +45,8 @@ const TOOLS = [
   { href: 'resume.html', label: 'Resume' },
   { href: 'invoice.html', label: 'Invoice' },
   { href: 'qr.html', label: 'QR code' },
+  { href: 'barcode.html', label: 'Barcode' },
+  { href: 'word-counter.html', label: 'Word count' },
 ];
 
 // ---------- Line icons ----------
@@ -60,6 +62,8 @@ export const ICONS = {
   resume: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 16c.8-1.8 2-2.8 3.5-2.8s2.7 1 3.5 2.8"/><circle class="fill-bud" cx="17.5" cy="4.5" r="1.5"/></svg>',
   invoice: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/><circle class="fill-bud" cx="15.5" cy="16" r="1.4"/></svg>',
   qr: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18v2M18 14h2"/><circle class="fill-bud" cx="7" cy="7" r="1.2"/></svg>',
+  barcode: '<svg viewBox="0 0 24 24"><path d="M4 5v14M7 5v11M9.5 5v11M13 5v11M15.5 5v11M18 5v11M20 5v14"/><path d="M8 19.5h8"/><circle class="fill-bud" cx="20" cy="4" r="1.4"/></svg>',
+  text: '<svg viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h9M5 18h6"/><path d="M16.5 15.5v5M14 18h5"/><circle class="fill-bud" cx="19" cy="6" r="1.4"/></svg>',
   upload: '<svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word counter – count words and characters online | Ivy Tools</title>
+  <meta name="description" content="Free word and character counter: words, characters with and without spaces, sentences, paragraphs, reading time and limits for X, YouTube and meta descriptions. Change text case too.">
+  <link rel="canonical" href="https://zylth1.github.io/word-counter.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ivy Tools">
+  <meta property="og:title" content="Word counter – count words and characters online | Ivy Tools">
+  <meta property="og:description" content="Free word and character counter: words, characters with and without spaces, sentences, paragraphs, reading time and limits for X, YouTube and meta descriptions. Change text case too.">
+  <meta property="og:url" content="https://zylth1.github.io/word-counter.html">
+  <meta property="og:image" content="https://fichtronme.github.io/nastrojarna/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ivy Tools: paid elsewhere, free here. PDF, images, background remover, resume, invoice and QR tools.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ece6d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('ivy:theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+  <link rel="stylesheet" href="assets/style.css?v=18">
+  <style>
+    .wc-text { width: 100%; min-height: 340px; resize: vertical; font-size: 1.02rem; line-height: 1.6; }
+    .wc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 6px; }
+    .wc-stat { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+    .wc-stat b { display: block; font-size: 1.55rem; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--text); }
+    .wc-stat span { font-size: .82rem; color: var(--muted); }
+    .wc-stat.big { grid-column: span 2; }
+    .wc-limits { display: grid; gap: 8px; margin-top: 4px; }
+    .wc-limit { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: .88rem; }
+    .wc-limit .bar { grid-column: span 2; height: 5px; border-radius: 9px; background: var(--surface-2); overflow: hidden; }
+    .wc-limit .bar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: inherit; transition: width .2s; }
+    .wc-limit.over { color: var(--err); }
+    .wc-limit.over .bar i { background: var(--err); }
+    .wc-limit em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .wc-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .wc-top { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .wc-top li { border: 1px dotted var(--line-strong); border-radius: 999px; padding: 3px 10px; font-size: .85rem; background: var(--surface); }
+    .wc-top li small { color: var(--muted); margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <section class="page-head">
+      <div class="ivy" data-w="150" data-h="240" data-leaves="4" data-seed="21"></div>
+      <h1>Word and character counter</h1>
+      <p class="lead">Paste or type your text to count words, characters, sentences and reading time, and see at a glance if it fits a <span class="dotted">tweet, a YouTube title or a meta description</span>.</p>
+    </section>
+
+    <div class="ad-slot" data-slot="top"></div>
+
+    <div class="split">
+      <div class="card">
+        <label class="sr-only" for="wc-text">Your text</label>
+        <textarea id="wc-text" class="wc-text" placeholder="Start typing or paste your text here…" spellcheck="true"></textarea>
+        <div class="wc-tools" aria-label="Change the text">
+          <button class="btn btn-secondary btn-sm" data-op="upper">UPPERCASE</button>
+          <button class="btn btn-secondary btn-sm" data-op="lower">lowercase</button>
+          <button class="btn btn-secondary btn-sm" data-op="sentence">Sentence case</button>
+          <button class="btn btn-secondary btn-sm" data-op="title">Title Case</button>
+          <button class="btn btn-secondary btn-sm" data-op="spaces">Remove extra spaces</button>
+          <button class="btn btn-secondary btn-sm" data-op="lines">Remove line breaks</button>
+          <button class="btn btn-secondary btn-sm" data-op="copy">Copy</button>
+          <button class="btn btn-secondary btn-sm" data-op="undo" hidden>Undo</button>
+          <button class="btn btn-secondary btn-sm" data-op="clear">Clear</button>
+        </div>
+        <p class="hint mt">Your text is saved only in this browser, so it is still here if you close the tab.</p>
+      </div>
+
+      <div class="card sticky">
+        <div class="wc-stats">
+          <div class="wc-stat big"><b id="s-words">0</b><span>words</span></div>
+          <div class="wc-stat"><b id="s-chars">0</b><span>characters</span></div>
+          <div class="wc-stat"><b id="s-nospace">0</b><span>without spaces</span></div>
+          <div class="wc-stat"><b id="s-sent">0</b><span>sentences</span></div>
+          <div class="wc-stat"><b id="s-para">0</b><span>paragraphs</span></div>
+          <div class="wc-stat"><b id="s-read">0 s</b><span>reading time</span></div>
+          <div class="wc-stat"><b id="s-speak">0 s</b><span>speaking time</span></div>
+        </div>
+        <h3 class="mt">Fits in…</h3>
+        <div class="wc-limits" id="wc-limits"></div>
+        <h3 class="mt">Most used words</h3>
+        <ul class="wc-top" id="wc-top"><li><small>Type some text first</small></li></ul>
+      </div>
+    </div>
+
+    <div class="ad-slot" data-slot="bottom"></div>
+
+    <section class="seo">
+      <h2>Questions</h2>
+      <details><summary>How are words counted?</summary><p>A word is any run of letters or digits, so "don't", "e-mail" and "2026" each count as one word. It works for accented letters and other alphabets too, the same way most word processors count.</p></details>
+      <details><summary>Are spaces counted as characters?</summary><p>The "characters" figure includes spaces and line breaks; "without spaces" leaves out all whitespace. An emoji counts as one character, just as you see it.</p></details>
+      <details><summary>How is the reading time worked out?</summary><p>Reading time assumes about 230 words per minute, a typical silent reading speed. Speaking time assumes about 150 words per minute, which is a comfortable pace for a talk or a video voiceover.</p></details>
+      <details><summary>Is my text sent anywhere?</summary><p>No. Everything is counted in your browser and the text is saved only on your device.</p></details>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script type="module" src="assets/js/wordcount.js?v=1"></script>
+</body>
+</html>
